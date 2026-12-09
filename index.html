@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#F5F3EE"><meta name="description" content="Planificador académico UNIMET">
+<title>Mi ruta · UNIMET</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23F5F3EE'/%3E%3Cpath d='M8 24V8h7v7h9v9M15 8h9' fill='none' stroke='%234C6555' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='24' cy='8' r='2' fill='%234C6555'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<section id="access" class="access-shell" aria-label="Acceso a Mi ruta">
+<div class="access-card"><div class="access-brand"><span class="brand-mark"><svg viewBox="0 0 32 32"><path d="M8 24V8h7v7h9v9M15 8h9" stroke-width="2.5"/><circle cx="24" cy="8" r="2" fill="currentColor"/></svg></span><strong>mi ruta<span class="brand-dot">.</span></strong></div>
+<div id="access-loader" role="status"><span class="loading-ring"></span> <span id="loader-message">Comprobando sesión…</span> <button id="loader-local" type="button" class="text-btn" hidden>Probar en modo local</button></div>
+<div id="setup-view" hidden><p class="eyebrow">UNIMET / CUADERNO ACADÉMICO</p><h1>Tu ruta empieza aquí<span class="brand-dot">.</span></h1><p id="setup-message" class="subtitle startup-diagnostic" role="alert">Para activar las cuentas, pega las llaves de tu proyecto en firebase-config.js.</p><button id="local-start" class="button primary access-submit">Probar en modo local</button><button id="startup-retry" type="button" class="button access-submit" hidden>Reintentar conexión</button><button id="startup-signout" type="button" class="text-btn" hidden>Cerrar sesión y volver al acceso</button></div>
+<div id="auth-view" hidden><p class="eyebrow">UNIMET / CUADERNO ACADÉMICO</p><h1>Tu ruta empieza aquí<span class="brand-dot">.</span></h1><div class="access-tabs" id="access-tabs" data-mode="login"><span class="access-indicator"></span><button type="button" data-auth-mode="login" aria-pressed="true">Iniciar sesión</button><button type="button" data-auth-mode="register" aria-pressed="false">Crear cuenta</button></div><form id="auth-form" class="access-form"><label id="auth-name-wrap" hidden>Nombre completo<input id="auth-name" autocomplete="name" maxlength="120"></label><label>Correo electrónico<input id="auth-email" type="email" autocomplete="email" required></label><label>Contraseña<div class="password-wrap"><input id="auth-password" type="password" autocomplete="current-password" required><button id="password-toggle" type="button" class="icon-btn" aria-label="Mostrar contraseña"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></label><label id="auth-career-wrap" hidden>Carrera<select id="auth-career"></select><small>Más ingenierías próximamente</small></label><button type="button" id="forgot" class="text-btn auth-forgot">¿Olvidaste tu contraseña?</button><p id="auth-message" class="form-message" role="status"></p><button id="auth-submit" class="button primary access-submit" type="submit">Iniciar sesión</button></form><button id="auth-local" type="button" class="text-btn">Probar en modo local</button></div></div></section>
+<div id="workspace" hidden>
+<header class="topbar"><div class="top-inner">
+<a class="brand" href="#" aria-label="Mi ruta, inicio"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M8 24V8h7v7h9v9M15 8h9" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="8" r="2" fill="currentColor"/></svg></span><span>mi ruta<span class="brand-dot">.</span><small id="brand-career">UNIMET / SISTEMAS</small></span></a>
+<nav id="tabs" class="tabs" role="tablist" aria-label="Secciones"><span id="tab-indicator" class="tab-indicator" aria-hidden="true"></span><button id="tab-flow" role="tab" aria-controls="flow-panel" aria-selected="true" data-tab="flow">Flujograma</button><button id="tab-minors" role="tab" aria-controls="minors-panel" aria-selected="false" data-tab="minors" tabindex="-1">Minors</button><button id="tab-notes" role="tab" aria-controls="notes-panel" aria-selected="false" data-tab="notes" tabindex="-1">Notas</button></nav>
+<div class="header-actions"><button id="profile-open" class="avatar" aria-label="Mi perfil" title="Mi perfil">ML</button><button id="theme" class="icon-btn" aria-label="Activar modo oscuro" title="Cambiar tema"></button><button id="export" class="button" title="Exportar respaldo JSON"><svg viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 16v5h16v-5"/></svg><span>Exportar</span></button><button id="import" class="button" title="Importar respaldo JSON"><svg viewBox="0 0 24 24"><path d="M12 16V4m-4 4 4-4 4 4M4 16v5h16v-5"/></svg><span>Importar</span></button><input id="import-file" type="file" accept=".json,application/json" hidden></div>
+</div></header>
+<main class="shell"><p id="runtime-error" class="form-message startup-diagnostic" role="alert" hidden></p>
+<section class="intro"><div><p class="eyebrow"><span class="tiny-line"></span> UNIMET <span class="slash">/</span> CUADERNO ACADÉMICO</p><h1 id="career-heading">Ingeniería de Sistemas<span class="brand-dot">.</span></h1><p id="career-subtitle" class="subtitle"></p></div><div class="save-state" id="save-state" role="status"><span class="save-dot"></span> Guardado local</div></section>
+<section class="dashboard" aria-label="Resumen académico"><div class="kpis" id="kpis"></div><div class="progress-wrap"><div class="progress-info"><span>Avance de la carrera</span><strong id="progress-number" class="mono"></strong></div><div class="progress-track" id="progress-track" role="progressbar" aria-label="Avance de la carrera" aria-valuemin="0" aria-valuemax="100"><div id="progress-fill"></div></div><div class="progress-caption" id="progress-caption"></div></div></section>
+<section id="flow-panel" role="tabpanel" aria-labelledby="tab-flow"><div class="section-head"><div><p class="eyebrow">01 / MAPA CURRICULAR</p><h2>Flujograma</h2></div><div class="view-actions"><button id="relation-mode" class="button relation-mode" type="button" aria-pressed="false" aria-describedby="relation-help" title="Activar o desactivar el mapa de prelaciones"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M7 7.5l4 8m6-8-4 8M7.5 6h9"/></svg><span>Prelaciones</span><span class="relation-switch" aria-hidden="true"></span></button><button id="jump" class="button" title="Ir a materias en curso o disponibles"><svg viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>Ir a en curso</button><button id="panorama" class="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM9 5v14m6-14v14"/></svg><span>Panorámica</span></button></div></div>
+<div class="tools"><label class="search"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m16 16 4 4"/></svg><input id="search" type="search" placeholder="Buscar materia o código…" aria-label="Buscar materia o código"><button id="clear-search" type="button" class="clear-search" aria-label="Limpiar búsqueda" hidden><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button><kbd>/</kbd></label><div id="filters" class="pills" aria-label="Filtrar materias"></div></div>
+<div class="map-meta"><div class="legend"><span><i class="legend-dot approved"></i>Aprobada</span><span><i class="legend-dot active"></i>En curso</span><span><i class="legend-dot available"></i>Disponible</span><span><i class="legend-dot pending"></i>Pendiente</span></div><span id="result-count" class="mono"></span></div>
+<div class="relation-help" id="relation-help"><svg viewBox="0 0 24 24"><path d="M5 4v10h13m-5-5 5 5-5 5"/></svg> Modo normal · Activa Prelaciones para ver las conexiones entre materias.</div>
+<div class="board-scroll" id="board-scroll" tabindex="0" aria-label="Flujograma desplazable"><div id="board" class="board"></div><svg id="connections" class="connections" aria-hidden="true"></svg></div>
+<p class="footnote">La disponibilidad es teórica: verifica la oferta y las autorizaciones en Sirius. Los requisitos por confirmar no se habilitan automáticamente.</p></section>
+<section id="minors-panel" role="tabpanel" aria-labelledby="tab-minors" hidden><div class="section-head"><div><p class="eyebrow">02 / ESPECIALIZACIÓN</p><h2>Minors</h2><p class="subtitle">Sigue tus rutas de certificación a partir de las materias del plan.</p></div><div class="minor-controls"><select id="minor-filter" aria-label="Filtrar Minors"><option value="recommended">Recomendados para mi carrera</option><option value="all">Todos los Minors</option><option value="progress">En progreso</option></select><span id="minor-summary" class="count-chip"></span></div></div><div id="minor-grid" class="minor-grid"></div><p class="footnote">Certificación sujeta a reconocimiento de la Escuela y a los requisitos de cada minor.</p></section>
+<section id="notes-panel" role="tabpanel" aria-labelledby="tab-notes" hidden><div class="section-head"><div><p class="eyebrow">03 / HISTORIAL ACADÉMICO</p><h2>Notas</h2><p class="subtitle">Registra tu desempeño por materia y período.</p></div></div><div id="note-kpis" class="note-kpis"></div><div class="tools notes-tools"><label>Estado <select id="note-status"><option value="all">Todos</option><option>Ya vi la materia</option><option>En curso</option><option>No la he cursado</option></select></label><label>Trimestre <select id="note-term"><option value="all">Todos</option></select></label></div><div class="table-scroll"><table><thead><tr><th>Materia</th><th>Trim.</th><th>Créditos</th><th>Estado</th><th>Nota /20</th><th>Período</th></tr></thead><tbody id="note-body"></tbody></table></div><p class="footnote">Índice orientativo ponderado por créditos de todas las notas numéricas registradas, igual que en el Excel. Las aprobadas sin nota no afectan el índice.</p></section>
+<footer><div><strong>mi ruta.</strong><span> Plan de estudios · 20.03.2026</span></div><button id="reset" class="text-btn">Restaurar estado inicial</button></footer>
+</main></div><div id="toast" class="toast" role="status" hidden></div>
+<div id="status-popover" class="status-popover" role="menu" aria-label="Cambiar estado" hidden></div>
+<div id="drawer-scrim" class="drawer-scrim" hidden></div><aside id="drawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" inert><div class="drawer-header"><span class="eyebrow">FICHA DE MATERIA</span><button id="drawer-close" class="icon-btn" aria-label="Cerrar ficha"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div id="drawer-content" class="drawer-content"></div></aside>
+<dialog id="modal" class="modal" aria-labelledby="modal-title" aria-describedby="modal-message"><p class="eyebrow">GESTIÓN DE DATOS</p><h2 id="modal-title"></h2><p id="modal-message"></p><div class="modal-actions"><button id="modal-cancel" class="button">Cancelar</button><button id="modal-accept" class="button primary">Continuar</button></div></dialog>
+<dialog id="profile" class="modal profile-dialog" aria-labelledby="profile-title"><p class="eyebrow">CUENTA / PREFERENCIAS</p><h2 id="profile-title">Mi perfil</h2><form id="profile-form" class="access-form"><label>Nombre completo<input id="profile-name" required maxlength="120"></label><label>Correo electrónico<input id="profile-email" readonly></label><label>Carrera<select id="profile-career"></select><small>Más ingenierías próximamente</small></label><p id="profile-message" class="form-message" role="status"></p><div class="modal-actions"><button type="button" id="profile-close" class="button">Cerrar</button><button type="submit" class="button primary">Guardar cambios</button></div></form><button id="logout" class="text-btn" type="button">Cerrar sesión</button></dialog>
+<noscript>Activa JavaScript para utilizar Mi ruta.</noscript>
+<!-- El arranque se supervisa fuera del grafo de módulos: también captura errores de importación o sintaxis. -->
+<script type="module">
+  const byId = id => document.getElementById(id);
+  let expired = false, reportAppError = null;
+  function technicalError(error) {
+    return '[' + (error?.code || error?.name || 'error') + '] ' + (error?.message || String(error));
+  }
+  function globalFailure(error, origin) {
+    if (reportAppError) reportAppError(error, origin);
+    else moduleFailure(error, origin);
+  }
+  window.addEventListener("error", event => {
+    // Los errores de recursos decorativos no impiden iniciar la aplicación.
+    if (!(event instanceof ErrorEvent)) return;
+    globalFailure(event.error || new Error(event.message || 'Error de JavaScript sin detalle'),
+      'window.error' + (event.filename ? ' (' + event.filename + ':' + event.lineno + ')' : ''));
+  });
+  window.addEventListener("unhandledrejection", event => {
+    globalFailure(event.reason, 'unhandledrejection');
+  });
+  function moduleFailure(error, origin = "import(./app.js)") {
+    expired = true;
+    byId('workspace').hidden = true;
+    byId('access').hidden = false;
+    byId('access-loader').hidden = true;
+    byId('auth-view').hidden = true;
+    byId('setup-view').hidden = false;
+    byId('setup-message').textContent = 'No se pudo cargar la aplicación. Comprueba que los siete archivos estén en la raíz del repositorio y que las rutas y extensiones sean correctas.\nDetalle: ' + origin + ' ' + technicalError(error);
+    byId('local-start').hidden = true;
+    byId('startup-retry').hidden = false;
+    byId('startup-signout').hidden = true;
+  }
+  byId('startup-retry').addEventListener('click', () => location.reload());
+  const timer = setTimeout(() => moduleFailure(Object.assign(new Error('Tiempo de espera agotado (8 s) al cargar ./app.js o sus dependencias.'), {code:'startup/timeout'})), 8000);
+  try {
+    const { startApp } = await import('./app.js');
+    clearTimeout(timer);
+    if (!expired) {
+      if (typeof startApp !== 'function') throw new Error('app.js no exporta startApp; revisa que todos los archivos correspondan a la misma versión.');
+      reportAppError = startApp();
+      byId('loader-local').hidden = false;
+    }
+  } catch (error) {
+    clearTimeout(timer);
+    moduleFailure(error);
+  }
+</script>
+</body></html>
