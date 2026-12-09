@@ -1,5 +1,5 @@
 // Catálogo oficial verificado por las URLs individuales. recommendedFor es una sugerencia de la app, no una aprobación institucional.
-// credits: null = UC no verificadas. prerequisitesByCareer: requisitos publicados en los flujogramas disponibles; ausencia no significa sin prelación.
+// credits: 3 = valor fijo de la aplicación según indicación del usuario. prerequisitesByCareer: requisitos publicados en los flujogramas disponibles; ausencia no significa sin prelación.
 // requirements: grupos de N materias distintas; las alternativas no se cuentan doble.
 // Los ejemplos ficticios anteriores dejan de ofrecerse; sus asignaciones históricas se conservan en el perfil.
 export const MINORS = [
@@ -444,7 +444,7 @@ export const MINORS = [
       {
         "code": "BPTMA31",
         "name": "Investigación de Operaciones (FACES)",
-        "credits": null,
+        "credits": 3,
         "prerequisitesByCareer": {},
         "prereqLabel": "Consultar oferta/Sirius"
       },
@@ -529,7 +529,7 @@ export const MINORS = [
       {
         "code": "FPTAK03",
         "name": "Teoría de Juegos",
-        "credits": null,
+        "credits": 3,
         "prerequisitesByCareer": {},
         "prereqLabel": "Consultar oferta/Sirius"
       }
@@ -578,7 +578,7 @@ export const MINORS = [
       {
         "code": "FGEEJ05",
         "name": "Introducción a la Bioética",
-        "credits": null,
+        "credits": 3,
         "prerequisitesByCareer": {},
         "prereqLabel": "Consultar oferta/Sirius"
       },
@@ -743,7 +743,7 @@ export const MINORS = [
       {
         "code": "BPTMI20",
         "name": "Estadística para Ingenieros",
-        "credits": null,
+        "credits": 3,
         "prerequisitesByCareer": {},
         "prereqLabel": "Consultar oferta/Sirius"
       },
@@ -1138,7 +1138,7 @@ export const MINORS = [
       {
         "code": "BPTEN08",
         "name": "Fenómenos de Transferencia I",
-        "credits": null,
+        "credits": 3,
         "prerequisitesByCareer": {},
         "prereqLabel": "Consultar oferta/Sirius"
       },
@@ -1173,7 +1173,7 @@ export const MINORS = [
       {
         "code": "BPTEN06",
         "name": "Mecánica de Fluidos",
-        "credits": null,
+        "credits": 3,
         "prerequisitesByCareer": {},
         "prereqLabel": "Consultar oferta/Sirius"
       },
@@ -1387,14 +1387,14 @@ export const MINORS = [
       {
         "code": "FPTPI11",
         "name": "Diseño de Plantas",
-        "credits": null,
+        "credits": 3,
         "prerequisitesByCareer": {},
         "prereqLabel": "Consultar oferta/Sirius"
       },
       {
         "code": "FPTEN21",
         "name": "Simulación de Procesos",
-        "credits": null,
+        "credits": 3,
         "prerequisitesByCareer": {},
         "prereqLabel": "Consultar oferta/Sirius"
       }
@@ -1454,7 +1454,7 @@ export const MINORS = [
       {
         "code": "BPTEN06",
         "name": "Mecánica de Fluidos",
-        "credits": null,
+        "credits": 3,
         "prerequisitesByCareer": {},
         "prereqLabel": "Consultar oferta/Sirius"
       },
@@ -1675,7 +1675,7 @@ export const MINORS = [
       {
         "code": "FPTGP53",
         "name": "Manufactura y Cadena de Suministro (FACES)",
-        "credits": null,
+        "credits": 3,
         "prerequisitesByCareer": {},
         "prereqLabel": "Consultar oferta/Sirius"
       },
@@ -1734,7 +1734,7 @@ export const MINORS = [
       {
         "code": "BPTGF62-2",
         "name": "Planificación Empresarial",
-        "credits": null,
+        "credits": 3,
         "prerequisitesByCareer": {},
         "prereqLabel": "Consultar oferta/Sirius"
       }
@@ -1837,7 +1837,7 @@ export const MINORS = [
       {
         "code": "FGEEN01",
         "name": "El Sol y las Energías Renovables",
-        "credits": null,
+        "credits": 3,
         "prerequisitesByCareer": {},
         "prereqLabel": "Consultar oferta/Sirius"
       }
@@ -1887,35 +1887,35 @@ export const MINORS = [
       {
         "code": "FBTCE05",
         "name": "Investigación y Sustentabilidad",
-        "credits": null,
+        "credits": 3,
         "prerequisitesByCareer": {},
         "prereqLabel": "Consultar oferta/Sirius"
       },
       {
         "code": "FGECS01",
         "name": "Energía y Ambiente",
-        "credits": null,
+        "credits": 3,
         "prerequisitesByCareer": {},
         "prereqLabel": "Consultar oferta/Sirius"
       },
       {
         "code": "FGECS02",
         "name": "Ambiente y Desarrollo",
-        "credits": null,
+        "credits": 3,
         "prerequisitesByCareer": {},
         "prereqLabel": "Consultar oferta/Sirius"
       },
       {
         "code": "FGECS03",
         "name": "Gerencia Ambiental",
-        "credits": null,
+        "credits": 3,
         "prerequisitesByCareer": {},
         "prereqLabel": "Consultar oferta/Sirius"
       },
       {
         "code": "FGECS05",
         "name": "Apreciación y conservación de la Naturaleza",
-        "credits": null,
+        "credits": 3,
         "prerequisitesByCareer": {},
         "prereqLabel": "Consultar oferta/Sirius"
       }
@@ -2004,7 +2004,7 @@ export const MINORS = [
       {
         "code": "FPTEN25",
         "name": "Automatización y Control",
-        "credits": null,
+        "credits": 3,
         "prerequisitesByCareer": {},
         "prereqLabel": "Consultar oferta/Sirius"
       },
@@ -2143,7 +2143,7 @@ export const MINORS = [
       {
         "code": "FGECS09",
         "name": "Pensamiento Geoespacial",
-        "credits": null,
+        "credits": 3,
         "prerequisitesByCareer": {},
         "prereqLabel": "Consultar oferta/Sirius"
       }
@@ -2259,14 +2259,14 @@ export const MINORS = [
       {
         "code": "BPTBC30",
         "name": "Gestión y Planificación de Costos",
-        "credits": null,
+        "credits": 3,
         "prerequisitesByCareer": {},
         "prereqLabel": "Consultar oferta/Sirius"
       },
       {
         "code": "BPTAK13",
         "name": "Evaluación de Proyectos",
-        "credits": null,
+        "credits": 3,
         "prerequisitesByCareer": {},
         "prereqLabel": "Consultar oferta/Sirius"
       }
@@ -2418,7 +2418,7 @@ export const MINORS = [
       {
         "code": "FBTCE04",
         "name": "Técnicas de Gestión de la Información",
-        "credits": null,
+        "credits": 3,
         "prerequisitesByCareer": {},
         "prereqLabel": "Consultar oferta/Sirius"
       },
@@ -2502,28 +2502,28 @@ export const MINORS = [
       {
         "code": "FGESP03",
         "name": "Contenidos Digitales para el Metaverso",
-        "credits": null,
+        "credits": 3,
         "prerequisitesByCareer": {},
         "prereqLabel": "Consultar oferta/Sirius"
       },
       {
         "code": "FGESP04",
         "name": "Introducción a la Realidad Virtual",
-        "credits": null,
+        "credits": 3,
         "prerequisitesByCareer": {},
         "prereqLabel": "Consultar oferta/Sirius"
       },
       {
         "code": "FGESP06",
         "name": "Desarrollo de medios tridimensionales interactivos",
-        "credits": null,
+        "credits": 3,
         "prerequisitesByCareer": {},
         "prereqLabel": "Consultar oferta/Sirius"
       },
       {
         "code": "FGESP07",
         "name": "Modelado artístico 3D",
-        "credits": null,
+        "credits": 3,
         "prerequisitesByCareer": {},
         "prereqLabel": "Consultar oferta/Sirius"
       }
