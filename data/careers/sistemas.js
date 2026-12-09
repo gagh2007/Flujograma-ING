@@ -1,16 +1,20 @@
-// Pensum original: códigos, créditos, BP, orden y prelaciones conservados.
+// Fuente: PDF oficial 20/03/2026, p. 1. FGE01–05 y FPS-I/II son IDs internos, no códigos de inscripción.
+// / en prelaciones: revisión manual (no se presume AND/OR). BPTPSP05 se conserva en etiqueta por posible errata.
+// Requisitos adicionales fuera de las 60 casillas: BPTHE71 (FGTHE01 y 90 UC), FPTIS04 (FPTSP22), 0 UC.
+// No se importan las marcas manuscritas de la copia del PDF.
 export const sistemas = {
   "id": "sistemas",
   "name": "Ingeniería de Sistemas",
   "shortName": "SISTEMAS",
-  "source": "Flujograma-Gabriel.xlsx",
+  "source": "Flujograma-Ingenieria-de-Sistemas-2026.pdf, actualizado 20/03/2026",
   "curriculumDate": "2026-03-20",
   "recommendedMinorIds": [
     "desarrollo_software",
     "blockchain_sistemas_distribuidos",
     "analisis_datos",
     "investigacion_operaciones",
-    "proteccion_datos"
+    "proteccion_datos",
+    "desarrollo_videojuegos"
   ],
   "courses": [
     {
@@ -87,7 +91,7 @@ export const sistemas = {
       "status": "No la he cursado",
       "period": null,
       "grade": null,
-      "prereqLabel": "nivel previo / suficiencia",
+      "prereqLabel": "FBTLI13",
       "prereqCodes": [],
       "minCredits": 0,
       "minBPCredits": 0,
@@ -103,7 +107,7 @@ export const sistemas = {
       "status": "No la he cursado",
       "period": null,
       "grade": null,
-      "prereqLabel": "Mat. básica",
+      "prereqLabel": "FBTMM01",
       "prereqCodes": [
         "FBTMM01"
       ],
@@ -145,7 +149,7 @@ export const sistemas = {
     },
     {
       "code": "BPTQI21",
-      "name": "Química General I",
+      "name": "Química General",
       "trimester": 2,
       "position": 4,
       "credits": 3,
@@ -153,7 +157,7 @@ export const sistemas = {
       "status": "No la he cursado",
       "period": null,
       "grade": null,
-      "prereqLabel": "Mat. básica",
+      "prereqLabel": "FBTMM01",
       "prereqCodes": [
         "FBTMM01"
       ],
@@ -171,7 +175,7 @@ export const sistemas = {
       "status": "No la he cursado",
       "period": null,
       "grade": null,
-      "prereqLabel": "Inglés IV",
+      "prereqLabel": "FBTLI14",
       "prereqCodes": [
         "FBTLI14"
       ],
@@ -189,7 +193,7 @@ export const sistemas = {
       "status": "No la he cursado",
       "period": null,
       "grade": null,
-      "prereqLabel": "Mat. I",
+      "prereqLabel": "BPTMI01",
       "prereqCodes": [
         "BPTMI01"
       ],
@@ -207,7 +211,7 @@ export const sistemas = {
       "status": "No la he cursado",
       "period": null,
       "grade": null,
-      "prereqLabel": "Mat. I",
+      "prereqLabel": "BPTMI01",
       "prereqCodes": [
         "BPTMI01"
       ],
@@ -225,7 +229,7 @@ export const sistemas = {
       "status": "No la he cursado",
       "period": null,
       "grade": null,
-      "prereqLabel": "Pensamiento computacional",
+      "prereqLabel": "FBTSP04",
       "prereqCodes": [
         "FBTSP04"
       ],
@@ -235,7 +239,7 @@ export const sistemas = {
     },
     {
       "code": "BPTQI22",
-      "name": "Laboratorio de Química General I",
+      "name": "Laboratorio de Química General",
       "trimester": 3,
       "position": 4,
       "credits": 3,
@@ -243,7 +247,7 @@ export const sistemas = {
       "status": "No la he cursado",
       "period": null,
       "grade": null,
-      "prereqLabel": "Química general I",
+      "prereqLabel": "BPTQI21",
       "prereqCodes": [
         "BPTQI21"
       ],
@@ -277,7 +281,7 @@ export const sistemas = {
       "status": "No la he cursado",
       "period": null,
       "grade": null,
-      "prereqLabel": "Mat. II",
+      "prereqLabel": "BPTMI02",
       "prereqCodes": [
         "BPTMI02"
       ],
@@ -295,14 +299,14 @@ export const sistemas = {
       "status": "No la he cursado",
       "period": null,
       "grade": null,
-      "prereqLabel": "Física I + Mat. II",
+      "prereqLabel": "BPTFI01 / BPTMI02",
       "prereqCodes": [
         "BPTFI01",
         "BPTMI02"
       ],
       "minCredits": 0,
       "minBPCredits": 0,
-      "prereqMode": "ALL"
+      "prereqMode": "MANUAL"
     },
     {
       "code": "BPTSP06",
@@ -314,7 +318,7 @@ export const sistemas = {
       "status": "No la he cursado",
       "period": null,
       "grade": null,
-      "prereqLabel": "Algoritmos",
+      "prereqLabel": "BPTSP05",
       "prereqCodes": [
         "BPTSP05"
       ],
@@ -332,7 +336,7 @@ export const sistemas = {
       "status": "No la he cursado",
       "period": null,
       "grade": null,
-      "prereqLabel": "Mat. I",
+      "prereqLabel": "BPTMI01",
       "prereqCodes": [
         "BPTMI01"
       ],
@@ -366,7 +370,7 @@ export const sistemas = {
       "status": "No la he cursado",
       "period": null,
       "grade": null,
-      "prereqLabel": "Mat. III",
+      "prereqLabel": "BPTMI03",
       "prereqCodes": [
         "BPTMI03"
       ],
@@ -384,7 +388,7 @@ export const sistemas = {
       "status": "No la he cursado",
       "period": null,
       "grade": null,
-      "prereqLabel": "Física II",
+      "prereqLabel": "BPTFI02",
       "prereqCodes": [
         "BPTFI02"
       ],
@@ -402,7 +406,7 @@ export const sistemas = {
       "status": "No la he cursado",
       "period": null,
       "grade": null,
-      "prereqLabel": "Estructuras de datos",
+      "prereqLabel": "BPTSP06",
       "prereqCodes": [
         "BPTSP06"
       ],
@@ -420,13 +424,11 @@ export const sistemas = {
       "status": "No la he cursado",
       "period": null,
       "grade": null,
-      "prereqLabel": "Algoritmos",
-      "prereqCodes": [
-        "BPTSP05"
-      ],
+      "prereqLabel": "BPTPSP05 (así figura en PDF; confirmar BPTSP05)",
+      "prereqCodes": [],
       "minCredits": 0,
       "minBPCredits": 0,
-      "prereqMode": "ALL"
+      "prereqMode": "MANUAL"
     },
     {
       "code": "BPTMI31",
@@ -438,7 +440,7 @@ export const sistemas = {
       "status": "No la he cursado",
       "period": null,
       "grade": null,
-      "prereqLabel": "Mat. III",
+      "prereqLabel": "BPTMI03",
       "prereqCodes": [
         "BPTMI03"
       ],
@@ -456,7 +458,7 @@ export const sistemas = {
       "status": "No la he cursado",
       "period": null,
       "grade": null,
-      "prereqLabel": "Mat. IV",
+      "prereqLabel": "BPTMI04",
       "prereqCodes": [
         "BPTMI04"
       ],
@@ -474,7 +476,7 @@ export const sistemas = {
       "status": "No la he cursado",
       "period": null,
       "grade": null,
-      "prereqLabel": "Mat. II",
+      "prereqLabel": "BPTMI02",
       "prereqCodes": [
         "BPTMI02"
       ],
@@ -492,7 +494,7 @@ export const sistemas = {
       "status": "No la he cursado",
       "period": null,
       "grade": null,
-      "prereqLabel": "Estructuras de datos",
+      "prereqLabel": "BPTSP06",
       "prereqCodes": [
         "BPTSP06"
       ],
@@ -510,7 +512,7 @@ export const sistemas = {
       "status": "No la he cursado",
       "period": null,
       "grade": null,
-      "prereqLabel": "Arquitectura computador",
+      "prereqLabel": "BPTEN12",
       "prereqCodes": [
         "BPTEN12"
       ],
@@ -520,7 +522,7 @@ export const sistemas = {
     },
     {
       "code": "FGE01",
-      "name": "Psicología Positiva",
+      "name": "Electiva 1",
       "trimester": 6,
       "position": 5,
       "credits": 3,
@@ -532,7 +534,9 @@ export const sistemas = {
       "prereqCodes": [],
       "minCredits": 0,
       "minBPCredits": 0,
-      "prereqMode": "ALL"
+      "prereqMode": "ALL",
+      "isElectiveSlot": true,
+      "electiveType": "libre"
     },
     {
       "code": "BPTMI05",
@@ -544,7 +548,7 @@ export const sistemas = {
       "status": "No la he cursado",
       "period": null,
       "grade": null,
-      "prereqLabel": "Mat. IV",
+      "prereqLabel": "BPTMI04",
       "prereqCodes": [
         "BPTMI04"
       ],
@@ -562,7 +566,7 @@ export const sistemas = {
       "status": "No la he cursado",
       "period": null,
       "grade": null,
-      "prereqLabel": "Estadística I + Mat. III",
+      "prereqLabel": "BPTMI06 y BPTMI03",
       "prereqCodes": [
         "BPTMI06",
         "BPTMI03"
@@ -581,7 +585,7 @@ export const sistemas = {
       "status": "No la he cursado",
       "period": null,
       "grade": null,
-      "prereqLabel": "Bases de datos I",
+      "prereqLabel": "FPTSP01",
       "prereqCodes": [
         "FPTSP01"
       ],
@@ -599,7 +603,7 @@ export const sistemas = {
       "status": "No la he cursado",
       "period": null,
       "grade": null,
-      "prereqLabel": "Ecuac. diferenciales",
+      "prereqLabel": "BPTMI11",
       "prereqCodes": [
         "BPTMI11"
       ],
@@ -617,7 +621,7 @@ export const sistemas = {
       "status": "No la he cursado",
       "period": null,
       "grade": null,
-      "prereqLabel": "Organización computador",
+      "prereqLabel": "BPTSP03",
       "prereqCodes": [
         "BPTSP03"
       ],
@@ -635,7 +639,7 @@ export const sistemas = {
       "status": "No la he cursado",
       "period": null,
       "grade": null,
-      "prereqLabel": "Optimización I",
+      "prereqLabel": "FPTSP17",
       "prereqCodes": [
         "FPTSP17"
       ],
@@ -653,7 +657,7 @@ export const sistemas = {
       "status": "No la he cursado",
       "period": null,
       "grade": null,
-      "prereqLabel": "Ecuac. diferenciales",
+      "prereqLabel": "BPTMI11",
       "prereqCodes": [
         "BPTMI11"
       ],
@@ -671,14 +675,14 @@ export const sistemas = {
       "status": "No la he cursado",
       "period": null,
       "grade": null,
-      "prereqLabel": "Bases de datos I + Sist. información",
+      "prereqLabel": "FPTSP01 / FPTSP04",
       "prereqCodes": [
         "FPTSP01",
         "FPTSP04"
       ],
       "minCredits": 0,
       "minBPCredits": 0,
-      "prereqMode": "ALL"
+      "prereqMode": "MANUAL"
     },
     {
       "code": "FPTSP19",
@@ -690,7 +694,7 @@ export const sistemas = {
       "status": "No la he cursado",
       "period": null,
       "grade": null,
-      "prereqLabel": "Optimización I",
+      "prereqLabel": "FPTSP17",
       "prereqCodes": [
         "FPTSP17"
       ],
@@ -699,8 +703,8 @@ export const sistemas = {
       "prereqMode": "ALL"
     },
     {
-      "code": "FGEEJ05",
-      "name": "Introducción a la Bioética",
+      "code": "FGE02",
+      "name": "Electiva 2",
       "trimester": 8,
       "position": 5,
       "credits": 3,
@@ -708,11 +712,13 @@ export const sistemas = {
       "status": "No la he cursado",
       "period": null,
       "grade": null,
-      "prereqLabel": "confirmar electiva externa",
+      "prereqLabel": "",
       "prereqCodes": [],
       "minCredits": 0,
       "minBPCredits": 0,
-      "prereqMode": "MANUAL"
+      "prereqMode": "ALL",
+      "isElectiveSlot": true,
+      "electiveType": "libre"
     },
     {
       "code": "FPTSP28",
@@ -724,7 +730,7 @@ export const sistemas = {
       "status": "No la he cursado",
       "period": null,
       "grade": null,
-      "prereqLabel": "Organización computador",
+      "prereqLabel": "BPTSP03",
       "prereqCodes": [
         "BPTSP03"
       ],
@@ -734,7 +740,7 @@ export const sistemas = {
     },
     {
       "code": "FPTSP21",
-      "name": "Modelación de Sistemas de Redes",
+      "name": "Modelación de Sistemas en Redes",
       "trimester": 9,
       "position": 2,
       "credits": 3,
@@ -742,7 +748,7 @@ export const sistemas = {
       "status": "No la he cursado",
       "period": null,
       "grade": null,
-      "prereqLabel": "Estructuras de datos",
+      "prereqLabel": "BPTSP06",
       "prereqCodes": [
         "BPTSP06"
       ],
@@ -760,7 +766,7 @@ export const sistemas = {
       "status": "No la he cursado",
       "period": null,
       "grade": null,
-      "prereqLabel": "Estadística I",
+      "prereqLabel": "BPTMI06",
       "prereqCodes": [
         "BPTMI06"
       ],
@@ -778,7 +784,7 @@ export const sistemas = {
       "status": "No la he cursado",
       "period": null,
       "grade": null,
-      "prereqLabel": "Estadística I",
+      "prereqLabel": "BPTMI06",
       "prereqCodes": [
         "BPTMI06"
       ],
@@ -812,7 +818,7 @@ export const sistemas = {
       "status": "No la he cursado",
       "period": null,
       "grade": null,
-      "prereqLabel": "Física II o 57 cr BP",
+      "prereqLabel": "BPTFI02 o 57 cr BP",
       "prereqCodes": [
         "BPTFI02"
       ],
@@ -830,7 +836,7 @@ export const sistemas = {
       "status": "No la he cursado",
       "period": null,
       "grade": null,
-      "prereqLabel": "Estadística II o 57 cr BP",
+      "prereqLabel": "BPTMI07 o 57 cr BP",
       "prereqCodes": [
         "BPTMI07"
       ],
@@ -848,7 +854,7 @@ export const sistemas = {
       "status": "No la he cursado",
       "period": null,
       "grade": null,
-      "prereqLabel": "Estadística II o 57 cr BP",
+      "prereqLabel": "BPTMI07 o 57 cr BP",
       "prereqCodes": [
         "BPTMI07"
       ],
@@ -873,8 +879,8 @@ export const sistemas = {
       "prereqMode": "ALL"
     },
     {
-      "code": "FPTAK03",
-      "name": "Teoría de Juegos",
+      "code": "FGE03",
+      "name": "Electiva 3",
       "trimester": 10,
       "position": 5,
       "credits": 3,
@@ -882,11 +888,13 @@ export const sistemas = {
       "status": "No la he cursado",
       "period": null,
       "grade": null,
-      "prereqLabel": "Microeconomía III / autorización",
+      "prereqLabel": "",
       "prereqCodes": [],
       "minCredits": 0,
       "minBPCredits": 0,
-      "prereqMode": "MANUAL"
+      "prereqMode": "ALL",
+      "isElectiveSlot": true,
+      "electiveType": "libre"
     },
     {
       "code": "FPTSP18",
@@ -898,7 +906,7 @@ export const sistemas = {
       "status": "No la he cursado",
       "period": null,
       "grade": null,
-      "prereqLabel": "Sistemas de redes o 57 cr BP",
+      "prereqLabel": "FPTEN23 o 57 cr BP",
       "prereqCodes": [
         "FPTEN23"
       ],
@@ -916,7 +924,7 @@ export const sistemas = {
       "status": "No la he cursado",
       "period": null,
       "grade": null,
-      "prereqLabel": "Sist. información o 57 cr BP",
+      "prereqLabel": "FPTSP04 o 57 cr BP",
       "prereqCodes": [
         "FPTSP04"
       ],
@@ -934,7 +942,7 @@ export const sistemas = {
       "status": "No la he cursado",
       "period": null,
       "grade": null,
-      "prereqLabel": "Álgebra lineal o 57 cr BP",
+      "prereqLabel": "BPTMI31 o 57 cr BP",
       "prereqCodes": [
         "BPTMI31"
       ],
@@ -952,7 +960,7 @@ export const sistemas = {
       "status": "No la he cursado",
       "period": null,
       "grade": null,
-      "prereqLabel": "Algoritmos",
+      "prereqLabel": "BPTSP05",
       "prereqCodes": [
         "BPTSP05"
       ],
@@ -1025,8 +1033,8 @@ export const sistemas = {
       "prereqMode": "ANY"
     },
     {
-      "code": "FPTPI16",
-      "name": "Inteligencia de Negocios",
+      "code": "FGE04",
+      "name": "Electiva 4",
       "trimester": 12,
       "position": 4,
       "credits": 3,
@@ -1034,17 +1042,17 @@ export const sistemas = {
       "status": "No la he cursado",
       "period": null,
       "grade": null,
-      "prereqLabel": "Cadena suministro I / 57 BP · confirmar",
-      "prereqCodes": [
-        "FPTPI09"
-      ],
+      "prereqLabel": "",
+      "prereqCodes": [],
       "minCredits": 0,
-      "minBPCredits": 57,
-      "prereqMode": "MANUAL"
+      "minBPCredits": 0,
+      "prereqMode": "ALL",
+      "isElectiveSlot": true,
+      "electiveType": "libre"
     },
     {
       "code": "FGE05",
-      "name": "Electiva ligera por elegir",
+      "name": "Electiva 5",
       "trimester": 12,
       "position": 5,
       "credits": 3,
@@ -1052,11 +1060,11 @@ export const sistemas = {
       "status": "No la he cursado",
       "period": null,
       "grade": null,
-      "prereqLabel": "según electiva seleccionada",
+      "prereqLabel": "",
       "prereqCodes": [],
       "minCredits": 0,
       "minBPCredits": 0,
-      "prereqMode": "MANUAL",
+      "prereqMode": "ALL",
       "isElectiveSlot": true,
       "electiveType": "libre"
     }
