@@ -88,28 +88,68 @@ export function startApp() {
     return [...new Set(ids.filter(id=>typeof id==='string'&&id.trim()))];
   }
   const selectedMinorIds=()=>normalizeSelectedMinorIds(profile.careersProgress[career.id]);
-  function minorMatch(m,mc){return courses.filter(c=>!c.isElectiveSlot?c.code===mc.code:canonicalCode(actual(c)?.courseCode)===mc.code).sort((a,b)=>Number(approved(b.code))-Number(approved(a.code)))[0];}
+  function minorMatch(m,mc){
+    const code=canonicalCode(mc.code);
+    return courses.filter(c=>!c.isElectiveSlot?canonicalCode(c.code)===code:canonicalCode(actual(c)?.courseCode)===code)
+      .sort((a,b)=>Number(!b.isElectiveSlot)-Number(!a.isElectiveSlot)||Number(approved(b.code))-Number(approved(a.code)))[0];
+  }
+  // Identidad estable: no depende del orden del catálogo ni del filtro visible.
+  const groupKey=g=>[...g.codes].sort().join('+');
+  const choiceMap=()=>profile.careersProgress[career.id].minorChoices??={};
   function minorFacts(m){
-    const groups=m.requirements||m.courses.map(mc=>({count:1,codes:[mc.code]}));
+    const requirements=m.requirements||m.courses.map(mc=>({count:1,codes:[mc.code]}));
     const info=new Map(m.courses.map(mc=>{const c=minorMatch(m,mc);return [mc.code,{mc,c,done:c?approved(c.code):minorProgress()[mc.code]===true,inPlan:!!c&&!c.isElectiveSlot}];}));
     let done=0,inPlan=0,outsidePlan=0,extra=0,remainingCount=0;
-    for(const g of groups){
-      const entries=g.codes.map(code=>info.get(code)).filter(Boolean);
-      const approvedEntries=entries.filter(e=>e.done),planned=entries.filter(e=>e.inPlan);
-      done+=Math.min(g.count,approvedEntries.length);inPlan+=Math.min(g.count,planned.length);
-      const remaining=Math.max(0,g.count-approvedEntries.length);
-      const future=entries.filter(e=>!e.done);
-      remainingCount+=remaining;
-      outsidePlan+=Math.max(0,remaining-future.filter(e=>e.inPlan).length);
-      extra+=Math.max(0,remaining-future.filter(e=>e.c).length);
-    }
+    const groups=requirements.map(g=>{
+      const key=groupKey(g), entries=g.codes.map(code=>info.get(code)).filter(Boolean);
+      // Las opciones obligatorias tienen prioridad. Si hay varias, priorizar las aprobadas.
+      const locked=entries.filter(e=>e.inPlan).sort((a,b)=>Number(b.done)-Number(a.done)).slice(0,g.count);
+      const options=entries.filter(e=>!e.inPlan);
+      const need=Math.max(0,g.count-locked.length);
+      let choices=[];
+      if(g.codes.length===1){if(!locked.length)choices=entries.map(e=>e.mc.code);}
+      else {
+        const stored=choiceMap()[m.id]?.[key];
+        // Los registros anteriores no se borran. Si no hay elección explícita, recuperar
+        // primero las aprobadas y luego las ya asignadas a una electiva, sin duplicar.
+        const fallback=options.filter(e=>e.done||e.c).sort((a,b)=>Number(b.done)-Number(a.done)||Number(!!b.c)-Number(!!a.c)).map(e=>e.mc.code);
+        const used=new Set();
+        for(let i=0;i<need;i++){
+          const code=Array.isArray(stored)&&i<stored.length?stored[i]:fallback.find(x=>!used.has(x));
+          const valid=options.some(e=>e.mc.code===code)&&!used.has(code)?code:null;
+          choices.push(valid);if(valid)used.add(valid);
+        }
+      }
+      const selected=[...locked,...choices.map(code=>info.get(code)).filter(Boolean)];
+      const covered=selected.filter(e=>e.done).length, remaining=g.count-covered;
+      done+=covered;inPlan+=locked.length;remainingCount+=remaining;
+      outsidePlan+=Math.max(0,remaining-locked.filter(e=>!e.done).length);
+      extra+=Math.max(0,remaining-selected.filter(e=>!e.done&&e.c).length);
+      return {...g,key,locked,options,choices};
+    });
     const openSlots=courses.filter(c=>c.isElectiveSlot&&!actual(c)&&!approved(c.code)).length;
     return {done,inPlan,outsidePlan,outsidePlanUC:outsidePlan*COURSE_CREDITS,extra,extraUC:extra*COURSE_CREDITS,remainingUC:remainingCount*COURSE_CREDITS,openSlots,beyond:Math.max(0,extra-openSlots),info,groups};
   }
   function minorCount(m){return minorFacts(m).done;}
   function minorPrereq(mc){const map=mc.prerequisitesByCareer||{},own=map[career.id];if(own)return own.prereqLabel||'Sin prelación indicada en el flujograma';const entries=Object.entries(map);if(!entries.length)return 'Prelación por confirmar en Sirius';return entries.map(([id,r])=>`${CAREERS[id]?.name||id}: ${r.prereqLabel||'sin prelación indicada'}`).join(' · ');}
+  function minorCourseRow(entry){
+    const {mc,c,done}=entry;
+    const body=`<strong>${esc(mc.name)}</strong><small>${esc(mc.code)} · ${COURSE_CREDITS} UC</small><small>${esc(minorPrereq(mc))}</small>`;
+    return `<li>${c?`<button class="minor-link" data-open-code="${esc(c.code)}">${body}</button>${tag(c.code)}`:`<span class="minor-link">${body}</span><label class="minor-manual"><input type="checkbox" data-minor-course="${esc(mc.code)}" ${done?'checked':''}>Vista</label>`}</li>`;
+  }
+  function minorGroupRows(m,g,f){
+    const rows=g.locked.map(minorCourseRow).join('');
+    if(g.codes.length===1)return rows+g.choices.map(code=>minorCourseRow(f.info.get(code))).join('');
+    // Si el plan cubre el requisito no mostramos alternativas ajenas a la carrera.
+    if(!g.choices.length)return rows;
+    return rows+g.choices.map((code,i)=>{
+      const options=g.options.filter(e=>e.mc.code===code||!g.choices.includes(e.mc.code));
+      const label=g.count===1?'Elige una materia equivalente':`Elige materia adicional ${i+1} de ${g.choices.length}`;
+      return `<li class="minor-choice-row"><label><span>${label} · ${COURSE_CREDITS} UC</span><select data-minor-choice="${esc(m.id)}" data-group="${esc(g.key)}" data-slot="${i}" aria-label="${esc(m.name+' — '+label)}"><option value="">Selecciona una materia</option>${options.map(e=>`<option value="${esc(e.mc.code)}" ${e.mc.code===code?'selected':''}>${esc(e.mc.name)} · ${esc(e.mc.code)}</option>`).join('')}</select></label></li>${code?minorCourseRow(f.info.get(code)):''}`;
+    }).join('');
+  }
   function minorCard(m,i){const f=minorFacts(m),left=m.requiredCount-f.done,pct=Math.round(f.done/m.requiredCount*100),selected=selectedMinorIds().includes(m.id);
-    return `<article class="minor-card" data-minor="${esc(m.id)}" style="--i:${i}"><span class="minor-index">MINOR / ${String(minors.indexOf(m)+1).padStart(2,'0')}</span><h3>${esc(m.name)}</h3><p class="minor-description">${esc(m.faculty)} · ${recommended(m)?'Recomendación orientativa':'Explora otras rutas'}</p><div class="minor-stat"><div><strong>${left===0?'Requisitos registrados':'En seguimiento'}</strong><p class="mono">${f.done}/${m.requiredCount} materias · ${f.done*COURSE_CREDITS}/${m.requiredCount*COURSE_CREDITS} UC</p></div><div class="ring"><svg viewBox="0 0 80 80" aria-hidden="true"><circle class="ring-base" cx="40" cy="40" r="32"/><circle class="ring-progress" cx="40" cy="40" r="32" pathLength="100" style="stroke-dashoffset:${100-pct}"/></svg><span class="ring-number">${pct}%</span></div></div><div class="minor-metrics"><span>Ya cubiertas <strong>${f.done}</strong></span><span>En tu pensum <strong>${f.inPlan}</strong></span><span>Por aprobar <strong>${left} · ${f.remainingUC} UC</strong></span><span>Extra fuera del plan obligatorio <strong>${f.outsidePlan} · ${f.outsidePlanUC} UC</strong></span></div><p class="minor-advice">${f.extra} materia(s) aún sin asignar · ${f.openSlots} electiva(s) libres · ${f.beyond} podrían exceder tus ranuras. Estimación: no incluye requisitos previos adicionales ni autorizaciones.</p><div class="minor-actions"><button class="button" type="button" data-select-minor="${esc(m.id)}" aria-pressed="${selected}">${selected?'Mi minor · quitar':'Quiero sacar este minor'}</button><a class="text-btn" href="${esc(m.source)}" target="_blank" rel="noopener noreferrer">Fuente oficial</a></div>${m.note?`<p class="minor-advice">${esc(m.note)}</p>`:''}<ul class="minor-list">${f.groups.map(g=>`${g.codes.length>1?`<li class="minor-choice-label">Elegir ${g.count} de ${g.codes.length}</li>`:''}${g.codes.map(code=>{const {mc,c,done}=f.info.get(code);const body=`<strong>${esc(mc.name)}</strong><small>${esc(mc.code)} · ${COURSE_CREDITS} UC</small><small>${esc(minorPrereq(mc))}</small>`;return `<li>${c?`<button class="minor-link" data-open-code="${esc(c.code)}">${body}</button>${tag(c.code)}`:`<span class="minor-link">${body}</span><label class="minor-manual"><input type="checkbox" data-minor-course="${esc(code)}" ${done?'checked':''}>Vista</label>`}</li>`;}).join('')}`).join('')}</ul></article>`;}
+    return `<article class="minor-card" data-minor="${esc(m.id)}" style="--i:${i}"><span class="minor-index">MINOR / ${String(minors.indexOf(m)+1).padStart(2,'0')}</span><h3>${esc(m.name)}</h3><p class="minor-description">${esc(m.faculty)} · ${recommended(m)?'Recomendación orientativa':'Explora otras rutas'}</p><div class="minor-stat"><div><strong>${left===0?'Requisitos registrados':'En seguimiento'}</strong><p class="mono">${f.done}/${m.requiredCount} materias · ${f.done*COURSE_CREDITS}/${m.requiredCount*COURSE_CREDITS} UC</p></div><div class="ring"><svg viewBox="0 0 80 80" aria-hidden="true"><circle class="ring-base" cx="40" cy="40" r="32"/><circle class="ring-progress" cx="40" cy="40" r="32" pathLength="100" style="stroke-dashoffset:${100-pct}"/></svg><span class="ring-number">${pct}%</span></div></div><div class="minor-metrics"><span>Ya cubiertas <strong>${f.done}</strong></span><span>En tu pensum <strong>${f.inPlan}</strong></span><span>Por aprobar <strong>${left} · ${f.remainingUC} UC</strong></span><span>Extra fuera del plan obligatorio <strong>${f.outsidePlan} · ${f.outsidePlanUC} UC</strong></span></div><p class="minor-advice">${f.extra} materia(s) aún sin asignar · ${f.openSlots} electiva(s) libres · ${f.beyond} podrían exceder tus ranuras. Estimación: no incluye requisitos previos adicionales ni autorizaciones.</p><div class="minor-actions"><button class="button" type="button" data-select-minor="${esc(m.id)}" aria-pressed="${selected}">${selected?'Mi minor · quitar':'Quiero sacar este minor'}</button><a class="text-btn" href="${esc(m.source)}" target="_blank" rel="noopener noreferrer">Fuente oficial</a></div>${m.note?`<p class="minor-advice">${esc(m.note)}</p>`:''}<ul class="minor-list">${f.groups.map(g=>minorGroupRows(m,g,f)).join('')}</ul></article>`;}
   function renderMinors(){if(!profile)return;const mode=$('minor-filter').value,q=norm($('minor-search').value);const all=minors.filter(m=>!q||norm(m.name+' '+m.faculty+' '+m.courses.map(c=>c.name+' '+c.code).join(' ')).includes(q));const ranked=all.slice().sort((a,b)=>{const x=minorFacts(a),y=minorFacts(b);return x.outsidePlan-y.outsidePlan||x.outsidePlanUC-y.outsidePlanUC||x.extra-y.extra||(a.requiredCount-x.done)-(b.requiredCount-y.done)||a.name.localeCompare(b.name);});
     let sections;
     if(mode==='recommended')sections=[['Recomendados para tu carrera',ranked.filter(recommended)],['Minors con pocas materias extra',ranked.filter(m=>!recommended(m)&&minorFacts(m).outsidePlan<=2)]];
@@ -132,7 +172,26 @@ export function startApp() {
   $('minor-filter').addEventListener('change',renderMinors);
   $('minor-search').addEventListener('input',renderMinors);
   $('minor-grid').addEventListener('click',e=>{const b=e.target.closest('[data-select-minor]');if(!b||!profile)return;const id=b.dataset.selectMinor,progress=profile.careersProgress[career.id],ids=selectedMinorIds();progress.selectedMinorIds=ids.includes(id)?ids.filter(x=>x!==id):[...ids,id];progress.selectedMinorId=progress.selectedMinorIds[0]??null;save();renderMinors();[...$('minor-grid').querySelectorAll('[data-select-minor]')].find(el=>el.dataset.selectMinor===id)?.focus({preventScroll:true});});
-  $('minor-grid').addEventListener('change',e=>{const input=e.target.closest('[data-minor-course]');if(!input||!profile)return;const code=input.dataset.minorCourse;if(courses.some(c=>!c.isElectiveSlot?c.code===code:canonicalCode(actual(c)?.courseCode)===code))return;minorProgress()[code]=input.checked;save();renderMinors();});
+  $('minor-grid').addEventListener('change',e=>{
+    if(!profile)return;
+    const selector=e.target.closest('[data-minor-choice]');
+    if(selector){
+      const m=minors.find(x=>x.id===selector.dataset.minorChoice),key=selector.dataset.group,i=Number(selector.dataset.slot);
+      const g=m&&minorFacts(m).groups.find(x=>x.key===key);
+      if(!g||!Number.isInteger(i)||i<0||i>=g.choices.length)return;
+      const code=selector.value||null;
+      if(code&&(!g.options.some(x=>x.mc.code===code)||g.choices.some((x,j)=>j!==i&&x===code)))return;
+      const next=g.choices.slice();next[i]=code;
+      (choiceMap()[m.id]??={})[key]=next;
+      save();renderMinors();
+      [...$('minor-grid').querySelectorAll('[data-minor-choice]')].find(el=>el.dataset.minorChoice===m.id&&el.dataset.group===key&&Number(el.dataset.slot)===i)?.focus({preventScroll:true});
+      return;
+    }
+    const input=e.target.closest('[data-minor-course]');if(!input)return;
+    const code=input.dataset.minorCourse;
+    if(courses.some(c=>!c.isElectiveSlot?canonicalCode(c.code)===canonicalCode(code):canonicalCode(actual(c)?.courseCode)===canonicalCode(code)))return;
+    minorProgress()[code]=input.checked;save();renderMinors();
+  });
   for(const b of document.querySelectorAll('[data-tab]')){b.addEventListener('click',()=>switchTab(b.dataset.tab));b.addEventListener('keydown',e=>{const tabs=['flow','minors','notes'];let i=tabs.indexOf(b.dataset.tab);if(e.key==='ArrowRight')i=(i+1)%3;else if(e.key==='ArrowLeft')i=(i+2)%3;else if(e.key==='Home')i=0;else if(e.key==='End')i=2;else return;e.preventDefault();switchTab(tabs[i]);$('tab-'+tabs[i]).focus();});}
   document.querySelector('.brand').addEventListener('click',e=>{e.preventDefault();switchTab('flow');window.scrollTo({top:0,behavior:reduced()?'instant':'smooth'});});
   $('theme').addEventListener('click',()=>{setTheme(document.documentElement.dataset.theme!=='dark');if(profile){profile.theme=document.documentElement.dataset.theme;save();}});
@@ -178,7 +237,7 @@ export function startApp() {
   $('drawer-content').addEventListener('change',e=>{if(e.target.id==='elective-minor-id')fillElectiveCourses();});
   $('drawer-content').addEventListener('click',e=>{const mode=e.target.closest('[data-elective-mode]');if(mode){const isMinor=mode.dataset.electiveMode==='minor';$('elective-tabs').dataset.mode=isMinor?'register':'login';for(const b of $('elective-tabs').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b===mode));$('elective-free').hidden=isMinor;$('elective-minor').hidden=!isMinor;$('elective-message').textContent='';return;}if(e.target.closest('#elective-clear')){const slot=drawerCode;askModal('Limpiar electiva','Se eliminarán la asignación, el estado, la nota y el período de esta ranura.',()=>{delete electives[slot];state[slot]={status:PENDING,grade:null,period:''};save();renderAll();toast('Electiva liberada.');});return;}if(!e.target.closest('#elective-save'))return;const slot=drawerCode,c=byCode.get(slot);let next;const error=msg=>$('elective-message').textContent=msg;if($('elective-tabs').dataset.mode==='register'){const m=minors.find(m=>m.id===$('elective-minor-id').value),mc=m?.courses.find(mc=>mc.code===$('elective-course-id').value);if(!mc)return error('Selecciona el Minor y la materia.');if(duplicate(mc.code,slot))return error('Esta materia ya está incluida en tu plan.');next={mode:'minor',type:'minor',minorId:m.id,courseCode:mc.code,customName:mc.name,credits:COURSE_CREDITS};}else{const name=$('elective-name').value.trim(),code=canonicalCode($('elective-code').value);if(!name)return error('Escribe el nombre de la materia.');if(duplicate(code,slot))return error('Este código ya está incluido en tu plan.');next={mode:'free',type:'xs',minorId:null,courseCode:code,customName:name,credits:COURSE_CREDITS};}const old=electives[slot],changed=old&&(old.courseCode!==next.courseCode||(!next.courseCode&&old.customName!==next.customName));const apply=()=>{electives[slot]=changed?next:{...old,...next};if(changed)state[slot]={status:PENDING,grade:null,period:''};save();renderAll();toast('Electiva guardada.');};if(changed&&(state[slot].status!==PENDING||state[slot].grade!==null||state[slot].period))askModal('Cambiar electiva','Se reiniciará el registro académico de la materia anterior.',apply);else apply();});
   // Perfil y persistencia. Las carreras desconocidas se conservan sin modificarlas.
-  function freshProfile(name='',email='',id=career.id){return {displayName:name,email,activeCareerId:id,theme:'light',careersProgress:{[id]:{courses:initial(CAREERS[id]),electives:{},selectedMinorIds:[],selectedMinorId:null,minorProgress:{},...(id==='sistemas'?{systemsElectivesMigrated:true}:{})}}};}
+  function freshProfile(name='',email='',id=career.id){return {displayName:name,email,activeCareerId:id,theme:'light',careersProgress:{[id]:{courses:initial(CAREERS[id]),electives:{},selectedMinorIds:[],selectedMinorId:null,minorProgress:{},minorChoices:{},...(id==='sistemas'?{systemsElectivesMigrated:true}:{})}}};}
   function normalizeProfile(raw){
     const x=raw&&typeof raw==='object'?raw:{},id=Object.hasOwn(CAREERS,x.activeCareerId)?x.activeCareerId:Object.keys(CAREERS)[0];
     const p={displayName:typeof x.displayName==='string'?x.displayName:'',email:typeof x.email==='string'?x.email:'',activeCareerId:id,theme:x.theme==='dark'?'dark':'light',careersProgress:copy(x.careersProgress||{})};
@@ -201,11 +260,11 @@ export function startApp() {
         progress.systemsElectivesMigrated=true;
       }
       const ids=normalizeSelectedMinorIds(progress);
-      p.careersProgress[key]={...progress,courses:clean,electives:slots,selectedMinorIds:ids,selectedMinorId:ids[0]??null,minorProgress:progress.minorProgress&&typeof progress.minorProgress==='object'?progress.minorProgress:{}};
+      p.careersProgress[key]={...progress,courses:clean,electives:slots,selectedMinorIds:ids,selectedMinorId:ids[0]??null,minorProgress:progress.minorProgress&&typeof progress.minorProgress==='object'?progress.minorProgress:{},minorChoices:progress.minorChoices&&typeof progress.minorChoices==='object'&&!Array.isArray(progress.minorChoices)?progress.minorChoices:{}};
     }
     return p;
   }
-  function activateCareer(id){career=CAREERS[id];courses=career.courses;byCode=new Map(courses.map(c=>[c.code,c]));roman=Array.from({length:Math.max(...courses.map(c=>c.trimester))},(_,i)=>romanize(i+1));const progress=profile.careersProgress[id]??={courses:initial(),electives:{},selectedMinorIds:[],selectedMinorId:null,minorProgress:{},...(id==='sistemas'?{systemsElectivesMigrated:true}:{})};state=progress.courses;electives=progress.electives;profile.activeCareerId=id;closeDrawer();filter='all';$('search').value='';$('clear-search').hidden=true;$('note-term').innerHTML='<option value="all">Todos</option>'+roman.map((r,i)=>`<option value="${i+1}">${r}</option>`).join('');$('career-heading').innerHTML=esc(career.name)+'<span class="brand-dot">.</span>';$('brand-career').textContent='UNIMET / '+(career.shortName||career.id.toUpperCase());$('career-subtitle').textContent=`Plan de estudios · ${roman.length} trimestres · ${courses.length} materias`;lastStats=null;renderAll();}
+  function activateCareer(id){career=CAREERS[id];courses=career.courses;byCode=new Map(courses.map(c=>[c.code,c]));roman=Array.from({length:Math.max(...courses.map(c=>c.trimester))},(_,i)=>romanize(i+1));const progress=profile.careersProgress[id]??={courses:initial(),electives:{},selectedMinorIds:[],selectedMinorId:null,minorProgress:{},minorChoices:{},...(id==='sistemas'?{systemsElectivesMigrated:true}:{})};state=progress.courses;electives=progress.electives;profile.activeCareerId=id;closeDrawer();filter='all';$('search').value='';$('clear-search').hidden=true;$('note-term').innerHTML='<option value="all">Todos</option>'+roman.map((r,i)=>`<option value="${i+1}">${r}</option>`).join('');$('career-heading').innerHTML=esc(career.name)+'<span class="brand-dot">.</span>';$('brand-career').textContent='UNIMET / '+(career.shortName||career.id.toUpperCase());$('career-subtitle').textContent=`Plan de estudios · ${roman.length} trimestres · ${courses.length} materias`;lastStats=null;renderAll();}
   function updateAvatar(){const name=profile?.displayName||profile?.email||'Modo local';$('profile-open').textContent=name.trim().split(/\s+/).slice(0,2).map(w=>w[0]?.toUpperCase()).join('')||'ML';}
   function applyProfile(p){const previous=profile?.activeCareerId,wasVisible=!$('workspace').hidden;profile=normalizeProfile(p);if(previous!==profile.activeCareerId||!wasVisible)activateCareer(profile.activeCareerId);else{state=profile.careersProgress[career.id].courses;electives=profile.careersProgress[career.id].electives;renderAll();}setTheme(profile.theme==='dark');updateAvatar();}
   function showWorkspace(){ $('access').hidden=true;$('workspace').hidden=false;moveIndicator();scheduleLines();$('flow-panel').classList.add('stagger');}
@@ -323,7 +382,7 @@ export function startApp() {
   $('logout').addEventListener('click',async()=>{if(sessionMode==='cloud'){if(cloudMeta?.hasPendingWrites||$('save-state').dataset.sync==='saving'||cloudError){$('profile-message').textContent='Hay cambios sin confirmar. Recupera la conexión antes de cerrar sesión.';return;}try{await authSDK.signOut(auth);}catch(err){$('profile-message').textContent=errorMessage(err);}}else{sessionMode=null;profile=null;try{if(auth?.currentUser)await authSDK.signOut(auth);boot();}catch(err){startupFailure('No se pudo cerrar la sesión.',err);}}});
   $('export').addEventListener('click',()=>{const backup={schemaVersion:2,plan:'UNIMET',exportedAt:new Date().toISOString(),profile:copy(currentProfile())};const url=URL.createObjectURL(new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='mi-ruta-unimet-respaldo.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Respaldo JSON exportado.');});
   $('import').addEventListener('click',()=>$('import-file').click());$('import-file').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{const backup=JSON.parse(await file.text());let incoming;if(backup.schemaVersion===1&&backup.plan==='UNIMET-SISTEMAS'&&career.id==='sistemas'){incoming=copy(currentProfile());incoming.careersProgress.sistemas={courses:validateState(backup.state),electives:{}};}else if(backup.schemaVersion===2&&backup.plan==='UNIMET'&&backup.profile?.careersProgress){incoming=normalizeProfile(backup.profile);incoming.displayName=profile.displayName;incoming.email=profile.email;incoming.careersProgress={...profile.careersProgress,...incoming.careersProgress};}else throw Error('El respaldo no corresponde a Mi ruta UNIMET.');askModal('Importar respaldo','Se reemplazará el progreso de las carreras incluidas en el respaldo.',()=>{applyProfile(incoming);save();toast('Respaldo importado.');});}catch(err){toast('No se pudo importar: '+err.message);}finally{e.target.value='';}});
-  $('reset').addEventListener('click',()=>askModal('Restaurar estado inicial','Se borrarán los estados, notas, períodos, electivas y el seguimiento de Minors de la carrera activa. Las otras carreras se conservarán.',()=>{state=initial();electives={};profile.careersProgress[career.id].minorProgress={};profile.careersProgress[career.id].selectedMinorIds=[];profile.careersProgress[career.id].selectedMinorId=null;save();renderAll();toast('Estado inicial restaurado.');}));
+  $('reset').addEventListener('click',()=>askModal('Restaurar estado inicial','Se borrarán los estados, notas, períodos, electivas y el seguimiento de Minors de la carrera activa. Las otras carreras se conservarán.',()=>{state=initial();electives={};profile.careersProgress[career.id].minorProgress={};profile.careersProgress[career.id].minorChoices={};profile.careersProgress[career.id].selectedMinorIds=[];profile.careersProgress[career.id].selectedMinorId=null;save();renderAll();toast('Estado inicial restaurado.');}));
   async function boot(){
     cancelStartup();const generation=bootGeneration;
     const current=()=>generation===bootGeneration&&sessionMode!=='local';
