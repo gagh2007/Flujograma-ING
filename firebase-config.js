@@ -27,7 +27,12 @@ export function initializeFirebase() {
         import('https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js')
       ]);
       const app = appSDK.getApps().find(x => x.name === '[DEFAULT]') || appSDK.initializeApp(firebaseConfig);
-      const nextAuth = a.getAuth(app), nextDb = f.getFirestore(app);
+      const nextAuth = a.getAuth(app);
+      // Evita bloqueos del canal streaming en redes, proxies y algunos navegadores.
+      const nextDb = f.initializeFirestore(app, {
+        experimentalForceLongPolling: true,
+        experimentalAutoDetectLongPolling: false
+      });
       authSDK = a; firestoreSDK = f; auth = nextAuth; db = nextDb;
     } catch (error) {
       initialization = null;

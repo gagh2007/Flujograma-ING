@@ -1,5 +1,5 @@
 import { CAREERS, MINORS } from './data/index.js';
-import { auth, db, authSDK, firestoreSDK, isFirebaseConfigured, initializeFirebase } from './firebase-config.js';
+import { auth, db, authSDK, firestoreSDK, firebaseConfig, isFirebaseConfigured, initializeFirebase } from './firebase-config.js';
 export function startApp() {
   'use strict';
   let career=CAREERS.sistemas ?? Object.values(CAREERS)[0], courses=career.courses, minors=MINORS;
@@ -21,8 +21,8 @@ export function startApp() {
   const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
   let drawerCode=null,drawerReturn=null,popAnchor=null,popCode=null,modalAction=null,frame=0,drawKey='',lastStats=null,numberFrame=0;
   let state=initial(), electives={}, profile=null, sessionUser=null, sessionMode=null, stopSnapshot=null, cloudBaseline=null, sessionEpoch=0, authMode='login', signupInfo=null, remoteDeferred=null, cloudMeta=null, cloudError=false;
-  const STARTUP_TIMEOUT = 8000;
-  let startupTimer = null, bootGeneration = 0, stopAuth = null;
+  const STARTUP_TIMEOUT = 8000, FIRESTORE_TIMEOUT = 25000;
+  let startupTimer = null, slowTimer = null, bootGeneration = 0, stopAuth = null;
   let filter='all', tab='flow', panorama=false, relationMode=false, hovered=null, pinned=null, toastTimer;
   function toast(message){$('toast').textContent=message;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3500);}
   function syncLabel(text,kind='ok'){$('save-state').dataset.sync=kind;$('save-state').innerHTML=`<span class="save-dot"></span> ${esc(text)}`;}
@@ -138,7 +138,7 @@ export function startApp() {
   function applyProfile(p){const previous=profile?.activeCareerId,wasVisible=!$('workspace').hidden;profile=normalizeProfile(p);if(previous!==profile.activeCareerId||!wasVisible)activateCareer(profile.activeCareerId);else{state=profile.careersProgress[career.id].courses;electives=profile.careersProgress[career.id].electives;renderAll();}setTheme(profile.theme==='dark');updateAvatar();}
   function showWorkspace(){ $('access').hidden=true;$('workspace').hidden=false;moveIndicator();scheduleLines();$('flow-panel').classList.add('stagger');}
   function showAccess(view){closeDrawer();if($('profile').open)$('profile').close();$('workspace').hidden=true;$('access').hidden=false;for(const [key,id] of [['loader','access-loader'],['setup','setup-view'],['auth','auth-view']])$(id).hidden=view!==key;}
-  function clearStartupTimer(){clearTimeout(startupTimer);startupTimer=null;}
+  function clearStartupTimer(){clearTimeout(startupTimer);clearTimeout(slowTimer);startupTimer=null;slowTimer=null;}
   function cancelCloud(){sessionEpoch++;if(stopSnapshot){stopSnapshot();stopSnapshot=null;}}
   function cancelStartup(){clearStartupTimer();bootGeneration++;if(stopAuth){stopAuth();stopAuth=null;}cancelCloud();}
   function startupFailure(stage,err){
@@ -161,7 +161,33 @@ export function startApp() {
     const fail=err=>{if(!current())return;cloudError=true;if(!initialized)startupFailure('No se pudo leer o crear tu perfil en Cloud Firestore.',err);else{updateCloudIndicator();toast(errorMessage(err));}};
     try{
       showAccess('loader');$('loader-message').textContent='Comprobando sesión… · Cargando perfil';
-      startupWatch('Cloud Firestore no confirmó el perfil.',current);
+      // La lectura inicial puede tardar más que Authentication. No cancelar el listener
+      // si hay una demora: puede recuperarse sin perder la sesión autenticada.
+      slowTimer=setTimeout(()=>{if(current()&&!initialized)$('loader-message').textContent='Conectando con Cloud Firestore… La red está tardando más de lo habitual.';},STARTUP_TIMEOUT);
+      startupTimer=setTimeout(async()=>{
+        if(!current()||initialized)return;
+        showAccess('setup');
+        $('setup-message').textContent='Firestore aún no confirmó tu perfil (25 s). Tu sesión es válida; seguimos intentando conectar. Comprobando acceso directo a la base de datos…';
+        $('local-start').hidden=false;$('startup-retry').hidden=false;$('startup-signout').hidden=false;
+        // Diagnóstico de solo lectura por HTTPS; el token nunca se registra ni muestra.
+        const controller=new AbortController();let diagnosticTimer;
+        try{
+          const diagnostic=async()=>{
+            const token=await user.getIdToken();
+            if(!current()||initialized)return '';
+            const url='https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(firebaseConfig.projectId)+'/databases/(default)/documents/users/'+encodeURIComponent(user.uid);
+            const res=await fetch(url,{headers:{Authorization:'Bearer '+token},signal:controller.signal,cache:'no-store'});
+            if(res.ok)return 'La lectura HTTPS funciona. El canal de sincronización en tiempo real está tardando o bloqueado.';
+            const body=await res.json().catch(()=>({}));
+            const detail=body.error?.message||res.statusText||'Sin detalle';
+            if(res.status===404&&/document.*not found/i.test(detail))return 'El perfil todavía no existe en Firestore. La app intentará crearlo de forma segura al confirmar la conexión.';
+            return 'Firestore respondió HTTP '+res.status+' ['+(body.error?.status||'error')+']: '+detail;
+          };
+          const detail=await Promise.race([diagnostic(),new Promise((_,reject)=>{diagnosticTimer=setTimeout(()=>{controller.abort();reject(new Error('La comprobación HTTPS tampoco respondió en 8 s.'));},8000);})]);
+          if(current()&&!initialized)$('setup-message').textContent='Firestore aún no confirmó tu perfil (25 s). '+detail+' Puedes reintentar o continuar en modo local; no se han reemplazado tus datos.';
+        }catch(err){if(current()&&!initialized)$('setup-message').textContent='Firestore aún no confirmó tu perfil (25 s). Diagnóstico HTTPS: '+errorMessage(err)+' Puedes reintentar o continuar en modo local.';}
+        finally{clearTimeout(diagnosticTimer);controller.abort();}
+      },FIRESTORE_TIMEOUT);
       const ref=firestoreSDK.doc(db,'users',user.uid);
       const unsubscribe=firestoreSDK.onSnapshot(ref,{includeMetadataChanges:true},snap=>{
         if(!current())return;
@@ -172,10 +198,11 @@ export function startApp() {
           if(!snap.exists()){
             if(initialized){fail(Object.assign(new Error('El documento de perfil ya no existe.'),{code:'not-found'}));return;}
             if(creating)return;creating=true;
+            $('loader-message').textContent='Creando tu perfil en Cloud Firestore…';
             const info=signupInfo?.email.toLowerCase()===user.email?.toLowerCase()?signupInfo:null;
             const p=freshProfile(info?.name||user.displayName||'',user.email||'',info?.career||Object.keys(CAREERS)[0]);
             // Crear únicamente si sigue sin existir; evita sustituir datos de una sesión concurrente.
-            firestoreSDK.runTransaction(db,async transaction=>{const existing=await transaction.get(ref);if(!existing.exists())transaction.set(ref,{...p,updatedAt:firestoreSDK.serverTimestamp()});}).catch(fail);
+            firestoreSDK.runTransaction(db,async transaction=>{const existing=await transaction.get(ref);if(current()&&!existing.exists())transaction.set(ref,{...p,updatedAt:firestoreSDK.serverTimestamp()});}).catch(fail);
             return;
           }
           const p=normalizeProfile(snap.data());p.email=user.email||p.email;
