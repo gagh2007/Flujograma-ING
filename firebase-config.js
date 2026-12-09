@@ -13,17 +13,26 @@ export const firebaseConfig = {
   messagingSenderId: '412611045684',
   appId: '1:412611045684:web:31bbefd004bbd97164dd61'
 };
-export const isFirebaseConfigured = ['apiKey','authDomain','projectId','appId'].every(k => typeof firebaseConfig[k] === 'string' && firebaseConfig[k].trim() && !/TU_|YOUR_|REPLACE/i.test(firebaseConfig[k]));
+export const isFirebaseConfigured = ['apiKey','authDomain','projectId','storageBucket','messagingSenderId','appId'].every(k => typeof firebaseConfig[k] === 'string' && firebaseConfig[k].trim().length > 0 && !/TU_|YOUR_|REPLACE/i.test(firebaseConfig[k]));
 export let auth = null, db = null, authSDK = null, firestoreSDK = null;
-// Carga diferida: sin llaves no se realizan solicitudes al CDN y el modo local funciona sin Firebase.
-export const firebaseReady = isFirebaseConfigured ? (async () => {
-  const [appSDK, a, f] = await Promise.all([
-    import('https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js'),
-    import('https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js'),
-    import('https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js')
-  ]);
-  const app = appSDK.initializeApp(firebaseConfig);
-  authSDK = a; firestoreSDK = f; auth = a.getAuth(app);
-  // Memoria de sesión: evita persistir los datos privados de cuentas en el navegador compartido.
-  db = f.getFirestore(app);
-})() : Promise.resolve();
+let initialization = null;
+// No se solicita el CDN hasta que la interfaz esté preparada para mostrar errores.
+export function initializeFirebase() {
+  if (!isFirebaseConfigured) return Promise.resolve();
+  if (!initialization) initialization = (async () => {
+    try {
+      const [appSDK, a, f] = await Promise.all([
+        import('https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js'),
+        import('https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js'),
+        import('https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js')
+      ]);
+      const app = appSDK.getApps().find(x => x.name === '[DEFAULT]') || appSDK.initializeApp(firebaseConfig);
+      const nextAuth = a.getAuth(app), nextDb = f.getFirestore(app);
+      authSDK = a; firestoreSDK = f; auth = nextAuth; db = nextDb;
+    } catch (error) {
+      initialization = null;
+      throw error;
+    }
+  })();
+  return initialization;
+}

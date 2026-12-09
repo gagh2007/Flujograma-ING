@@ -1,6 +1,6 @@
 import { CAREERS, MINORS } from './data/index.js';
-import { auth, db, authSDK, firestoreSDK, isFirebaseConfigured, firebaseReady } from './firebase-config.js';
-(() => {
+import { auth, db, authSDK, firestoreSDK, isFirebaseConfigured, initializeFirebase } from './firebase-config.js';
+export function startApp() {
   'use strict';
   let career=CAREERS.sistemas ?? Object.values(CAREERS)[0], courses=career.courses, minors=MINORS;
   const $ = id => document.getElementById(id);
@@ -21,6 +21,8 @@ import { auth, db, authSDK, firestoreSDK, isFirebaseConfigured, firebaseReady } 
   const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
   let drawerCode=null,drawerReturn=null,popAnchor=null,popCode=null,modalAction=null,frame=0,drawKey='',lastStats=null,numberFrame=0;
   let state=initial(), electives={}, profile=null, sessionUser=null, sessionMode=null, stopSnapshot=null, cloudBaseline=null, sessionEpoch=0, authMode='login', signupInfo=null, remoteDeferred=null, cloudMeta=null, cloudError=false;
+  const STARTUP_TIMEOUT = 8000;
+  let startupTimer = null, bootGeneration = 0, stopAuth = null;
   let filter='all', tab='flow', panorama=false, relationMode=false, hovered=null, pinned=null, toastTimer;
   function toast(message){$('toast').textContent=message;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3500);}
   function syncLabel(text,kind='ok'){$('save-state').dataset.sync=kind;$('save-state').innerHTML=`<span class="save-dot"></span> ${esc(text)}`;}
@@ -114,7 +116,7 @@ import { auth, db, authSDK, firestoreSDK, isFirebaseConfigured, firebaseReady } 
   $('note-status').addEventListener('change',renderNotes);$('note-term').addEventListener('change',renderNotes);
   $('note-body').addEventListener('input',e=>editField(e.target,e.target.closest('tr')?.dataset.code));$('note-body').addEventListener('change',e=>finishField(e.target,e.target.closest('tr')?.dataset.code));
   $('drawer-content').addEventListener('input',e=>editField(e.target,drawerCode));$('drawer-content').addEventListener('change',e=>finishField(e.target,drawerCode));
-  $('board-scroll').addEventListener('scroll',()=>{scheduleLines();if(popAnchor)closePopover();},{passive:true});window.addEventListener('resize',()=>{moveIndicator();scheduleLines();positionPopover();});new ResizeObserver(scheduleLines).observe($('board'));$('board').addEventListener('transitionend',scheduleLines);
+  $('board-scroll').addEventListener('scroll',()=>{scheduleLines();if(popAnchor)closePopover();},{passive:true});window.addEventListener('resize',()=>{moveIndicator();scheduleLines();positionPopover();});if(typeof ResizeObserver==='function')new ResizeObserver(scheduleLines).observe($('board'));$('board').addEventListener('transitionend',scheduleLines);
   function askModal(title,message,action){closePopover();modalAction=action;$('modal-title').textContent=title;$('modal-message').textContent=message;$('modal').showModal();$('modal-cancel').focus();}
   $('modal-cancel').addEventListener('click',()=>$('modal').close());$('modal-accept').addEventListener('click',()=>{const action=modalAction;$('modal').close();action?.();});$('modal').addEventListener('close',()=>{modalAction=null;});
   // Electivas: se guarda la identidad elegida por separado de la ranura curricular.
@@ -136,29 +138,97 @@ import { auth, db, authSDK, firestoreSDK, isFirebaseConfigured, firebaseReady } 
   function applyProfile(p){const previous=profile?.activeCareerId,wasVisible=!$('workspace').hidden;profile=normalizeProfile(p);if(previous!==profile.activeCareerId||!wasVisible)activateCareer(profile.activeCareerId);else{state=profile.careersProgress[career.id].courses;electives=profile.careersProgress[career.id].electives;renderAll();}setTheme(profile.theme==='dark');updateAvatar();}
   function showWorkspace(){ $('access').hidden=true;$('workspace').hidden=false;moveIndicator();scheduleLines();$('flow-panel').classList.add('stagger');}
   function showAccess(view){closeDrawer();if($('profile').open)$('profile').close();$('workspace').hidden=true;$('access').hidden=false;for(const [key,id] of [['loader','access-loader'],['setup','setup-view'],['auth','auth-view']])$(id).hidden=view!==key;}
-  function localStart(){if(stopSnapshot){stopSnapshot();stopSnapshot=null;}sessionEpoch++;sessionMode='local';sessionUser=null;cloudBaseline=null;let p=freshProfile('Modo local','',Object.keys(CAREERS)[0]);try{const saved=localStorage.getItem(storageKey);if(saved)p=normalizeProfile(JSON.parse(saved));else{const legacy=localStorage.getItem('mi-ruta-sistemas:v1');if(legacy){p.careersProgress.sistemas.courses=JSON.parse(legacy);}p.theme=localStorage.getItem(themeKey)==='dark'?'dark':'light';}}catch{}applyProfile(p);showWorkspace();save();}
+  function clearStartupTimer(){clearTimeout(startupTimer);startupTimer=null;}
+  function cancelCloud(){sessionEpoch++;if(stopSnapshot){stopSnapshot();stopSnapshot=null;}}
+  function cancelStartup(){clearStartupTimer();bootGeneration++;if(stopAuth){stopAuth();stopAuth=null;}cancelCloud();}
+  function startupFailure(stage,err){
+    cancelStartup();sessionMode=null;sessionUser=null;profile=null;cloudBaseline=null;cloudMeta=null;remoteDeferred=null;
+    showAccess('setup');
+    $('setup-message').textContent=stage+'\n'+errorMessage(err);
+    $('local-start').hidden=false;$('startup-retry').hidden=false;$('startup-signout').hidden=!auth?.currentUser;
+  }
+  function startupWatch(stage,valid){clearStartupTimer();startupTimer=setTimeout(()=>{if(valid())startupFailure(stage,Object.assign(new Error('Firebase no respondió en 8 segundos. Revisa la conexión, la configuración de Authentication y las reglas de Firestore.'),{code:'startup/timeout'}));},STARTUP_TIMEOUT);}
+  function localStart(){cancelStartup();sessionMode='local';sessionUser=null;cloudBaseline=null;cloudMeta=null;remoteDeferred=null;let p=freshProfile('Modo local','',Object.keys(CAREERS)[0]);try{const saved=localStorage.getItem(storageKey);if(saved)p=normalizeProfile(JSON.parse(saved));else{const legacy=localStorage.getItem('mi-ruta-sistemas:v1');if(legacy){p.careersProgress.sistemas.courses=validateState(JSON.parse(legacy));}p.theme=localStorage.getItem(themeKey)==='dark'?'dark':'light';}}catch{}applyProfile(p);showWorkspace();save();}
   // Escrituras granulares: evita sobrescribir el progreso de otra carrera o campos editados en otro dispositivo.
   function cloudDiff(before,after,path=[],out=[]){if(same(before,after))return out;if(after===undefined){out.push([path,firestoreSDK.deleteField()]);return out;}if(path.length===4&&path[0]==='careersProgress'&&path[2]==='electives'){out.push([path,after]);return out;}if(after&&typeof after==='object'&&!Array.isArray(after)){for(const key of new Set([...Object.keys(before||{}),...Object.keys(after)]))cloudDiff(before?.[key],after[key],[...path,key],out);if(!Object.keys(after).length&&before===undefined)out.push([path,{}]);}else out.push([path,after]);return out;}
   function writeCloud(){if(!sessionUser||!cloudBaseline)return;const p=copy(currentProfile()),before=cloudBaseline,changes=cloudDiff(before,p);if(!changes.length)return;cloudBaseline=p;cloudError=false;syncLabel(navigator.onLine?'Guardando...':'Sin conexión',navigator.onLine?'saving':'offline');const uid=sessionUser.uid,epoch=sessionEpoch,ref=firestoreSDK.doc(db,'users',uid);const payload={},fields=[];for(const [path,value] of changes){let obj=payload;for(const k of path.slice(0,-1))obj=obj[k]??={};obj[path.at(-1)]=value;fields.push(new firestoreSDK.FieldPath(...path));}payload.updatedAt=firestoreSDK.serverTimestamp();fields.push('updatedAt');firestoreSDK.setDoc(ref,payload,{mergeFields:fields}).catch(err=>{if(epoch!==sessionEpoch)return;cloudError=true;if(same(cloudBaseline,p))cloudBaseline=before;syncLabel('Error de sincronización','offline');toast(errorMessage(err));});}
   function updateCloudIndicator(){if(sessionMode!=='cloud')return;if(cloudError)syncLabel('Error de sincronización','offline');else if(!navigator.onLine||cloudMeta?.fromCache&&!cloudMeta?.hasPendingWrites)syncLabel('Sin conexión','offline');else if(!cloudMeta||cloudMeta.hasPendingWrites)syncLabel('Guardando...','saving');else syncLabel('Sincronizado');}
-  async function startCloud(user){const epoch=++sessionEpoch;if(stopSnapshot)stopSnapshot();sessionMode='cloud';sessionUser=user;profile=null;cloudBaseline=null;cloudMeta=null;cloudError=false;remoteDeferred=null;showAccess('loader');const ref=firestoreSDK.doc(db,'users',user.uid);let initialized=false,creating=false;stopSnapshot=firestoreSDK.onSnapshot(ref,{includeMetadataChanges:true},snap=>{if(epoch!==sessionEpoch)return;cloudMeta=snap.metadata;if(!snap.exists()){if(snap.metadata.fromCache||creating)return;creating=true;const info=signupInfo?.email.toLowerCase()===user.email?.toLowerCase()?signupInfo:null;const p=freshProfile(info?.name||user.displayName||'',user.email||'',info?.career||Object.keys(CAREERS)[0]);firestoreSDK.setDoc(ref,{...p,updatedAt:firestoreSDK.serverTimestamp()},{merge:true}).catch(err=>{if(epoch!==sessionEpoch)return;creating=false;showAccess('auth');$('auth-message').textContent=errorMessage(err);});return;}const p=normalizeProfile(snap.data());p.email=user.email||p.email;if(!initialized){initialized=true;cloudBaseline=copy(p);signupInfo=null;applyProfile(p);showWorkspace();}else if(!same(p,currentProfile())){cloudBaseline=copy(p);const focused=document.activeElement;if(focused?.matches('input[data-field]')||focused?.closest('.elective-editor')){if(p.activeCareerId===career.id){profile=p;state=p.careersProgress[career.id].courses;electives=p.careersProgress[career.id].electives;setTheme(p.theme==='dark');updateAvatar();remoteDeferred=true;}else{remoteDeferred=null;applyProfile(p);}}else{remoteDeferred=null;applyProfile(p);}}else{cloudBaseline=copy(p);}updateCloudIndicator();},err=>{if(epoch!==sessionEpoch)return;cloudError=true;if(!initialized){showAccess('auth');$('auth-message').textContent=errorMessage(err);}else{updateCloudIndicator();toast(errorMessage(err));}});}
+  function startCloud(user){
+    clearStartupTimer();cancelCloud();const epoch=sessionEpoch;
+    sessionMode='cloud';sessionUser=user;profile=null;cloudBaseline=null;cloudMeta=null;cloudError=false;remoteDeferred=null;
+    let initialized=false,creating=false;
+    const current=()=>epoch===sessionEpoch&&sessionMode==='cloud';
+    const fail=err=>{if(!current())return;cloudError=true;if(!initialized)startupFailure('No se pudo leer o crear tu perfil en Cloud Firestore.',err);else{updateCloudIndicator();toast(errorMessage(err));}};
+    try{
+      showAccess('loader');$('loader-message').textContent='Comprobando sesión… · Cargando perfil';
+      startupWatch('Cloud Firestore no confirmó el perfil.',current);
+      const ref=firestoreSDK.doc(db,'users',user.uid);
+      const unsubscribe=firestoreSDK.onSnapshot(ref,{includeMetadataChanges:true},snap=>{
+        if(!current())return;
+        try{
+          cloudMeta=snap.metadata;
+          // No abrir ni crear un perfil desde una respuesta inicial solo en caché o una escritura no confirmada.
+          if(!initialized&&(snap.metadata.fromCache||snap.metadata.hasPendingWrites))return;
+          if(!snap.exists()){
+            if(initialized){fail(Object.assign(new Error('El documento de perfil ya no existe.'),{code:'not-found'}));return;}
+            if(creating)return;creating=true;
+            const info=signupInfo?.email.toLowerCase()===user.email?.toLowerCase()?signupInfo:null;
+            const p=freshProfile(info?.name||user.displayName||'',user.email||'',info?.career||Object.keys(CAREERS)[0]);
+            // Crear únicamente si sigue sin existir; evita sustituir datos de una sesión concurrente.
+            firestoreSDK.runTransaction(db,async transaction=>{const existing=await transaction.get(ref);if(!existing.exists())transaction.set(ref,{...p,updatedAt:firestoreSDK.serverTimestamp()});}).catch(fail);
+            return;
+          }
+          const p=normalizeProfile(snap.data());p.email=user.email||p.email;
+          if(!initialized){cloudBaseline=copy(p);signupInfo=null;applyProfile(p);showWorkspace();initialized=true;clearStartupTimer();}
+          else if(!same(p,currentProfile())){cloudBaseline=copy(p);const focused=document.activeElement;if(focused?.matches('input[data-field]')||focused?.closest('.elective-editor')){if(p.activeCareerId===career.id){profile=p;state=p.careersProgress[career.id].courses;electives=p.careersProgress[career.id].electives;setTheme(p.theme==='dark');updateAvatar();remoteDeferred=true;}else{remoteDeferred=null;applyProfile(p);}}else{remoteDeferred=null;applyProfile(p);}}
+          else{cloudBaseline=copy(p);}
+          updateCloudIndicator();
+        }catch(err){fail(err);}
+      },fail);
+      if(current())stopSnapshot=unsubscribe;else unsubscribe();
+    }catch(err){fail(err);}
+  }
   document.addEventListener('focusout',()=>setTimeout(()=>{if(remoteDeferred&&!document.activeElement?.matches('input[data-field]')&&!document.activeElement?.closest('.elective-editor')){remoteDeferred=null;renderAll();}},0));
   window.addEventListener('online',updateCloudIndicator);window.addEventListener('offline',updateCloudIndicator);
   const errors={'auth/email-already-in-use':'Este correo ya está registrado.','auth/weak-password':'La contraseña debe tener al menos seis caracteres.','auth/invalid-credential':'El correo o la contraseña no son correctos.','auth/wrong-password':'La contraseña no es correcta.','auth/user-not-found':'No se encontró la cuenta.','auth/invalid-email':'El correo no es válido.','auth/missing-email':'Escribe tu correo electrónico.','auth/missing-password':'Escribe tu contraseña.','auth/too-many-requests':'Demasiados intentos. Intenta nuevamente más tarde.','auth/network-request-failed':'No hay conexión. Revisa tu red.','auth/user-disabled':'Esta cuenta está deshabilitada.','auth/operation-not-allowed':'Activa el acceso por correo y contraseña en Firebase.','auth/unauthorized-domain':'Autoriza este dominio en Firebase Authentication.','auth/invalid-api-key':'La clave de Firebase no es válida.','auth/requires-recent-login':'Vuelve a iniciar sesión para continuar.','auth/configuration-not-found':'No se encontró la configuración de Authentication.','permission-denied':'No tienes permiso. Revisa las reglas de Cloud Firestore.','unavailable':'El servicio no está disponible. Revisa tu conexión.','auth/internal-error':'Ocurrió un error interno de autenticación.'};
-  function errorMessage(err){return errors[err?.code]||'No se pudo completar la operación. Revisa la configuración o intenta nuevamente.';}
+  function errorMessage(err){const code=err?.code||err?.name||'error';const detail=err?.message||String(err??'Error desconocido');return (errors[code]||errors[String(code).replace(/^firestore\//,'')]||'No se pudo completar la operación.')+' ['+code+'] '+detail;}
   const careerOptions=()=>Object.values(CAREERS).map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
   $('auth-career').innerHTML=careerOptions();$('profile-career').innerHTML=careerOptions();
   $('access-tabs').addEventListener('click',e=>{const b=e.target.closest('[data-auth-mode]');if(!b)return;authMode=b.dataset.authMode;const reg=authMode==='register';$('access-tabs').dataset.mode=authMode;for(const b of $('access-tabs').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.authMode===authMode));$('auth-name-wrap').hidden=!reg;$('auth-name').required=reg;$('auth-career-wrap').hidden=!reg;$('auth-password').autocomplete=reg?'new-password':'current-password';$('forgot').hidden=reg;$('auth-submit').textContent=reg?'Crear cuenta':'Iniciar sesión';$('auth-message').textContent='';});
   $('password-toggle').addEventListener('click',()=>{const input=$('auth-password');input.type=input.type==='password'?'text':'password';$('password-toggle').setAttribute('aria-label',input.type==='password'?'Mostrar contraseña':'Ocultar contraseña');});
-  $('auth-form').addEventListener('submit',async e=>{e.preventDefault();const email=$('auth-email').value.trim(),pw=$('auth-password').value,name=$('auth-name').value.trim();$('auth-submit').disabled=true;$('auth-message').textContent='';try{if(authMode==='register'){if(!name)throw {code:'name-required'};signupInfo={email,name,career:$('auth-career').value};const result=await authSDK.createUserWithEmailAndPassword(auth,email,pw);await authSDK.updateProfile(result.user,{displayName:name});}else{signupInfo=null;const result=await authSDK.signInWithEmailAndPassword(auth,email,pw);if(sessionMode==='cloud'&&sessionUser?.uid===result.user.uid&&$('workspace').hidden)startCloud(result.user);}$('auth-password').value='';}catch(err){$('auth-message').textContent=err.code==='name-required'?'Escribe tu nombre completo.':errorMessage(err);}finally{$('auth-submit').disabled=false;}});
+  $('auth-form').addEventListener('submit',async e=>{e.preventDefault();const email=$('auth-email').value.trim(),pw=$('auth-password').value,name=$('auth-name').value.trim();$('auth-submit').disabled=true;$('auth-message').textContent='';try{if(authMode==='register'){if(!name)throw {code:'name-required'};signupInfo={email,name,career:$('auth-career').value};const result=await authSDK.createUserWithEmailAndPassword(auth,email,pw);await authSDK.updateProfile(result.user,{displayName:name});}else{signupInfo=null;await authSDK.signInWithEmailAndPassword(auth,email,pw);}$('auth-password').value='';}catch(err){$('auth-message').textContent=err.code==='name-required'?'Escribe tu nombre completo.':errorMessage(err);}finally{$('auth-submit').disabled=false;}});
   $('forgot').addEventListener('click',async()=>{const input=$('auth-email');if(!input.value||!input.checkValidity()){ $('auth-message').textContent='Escribe un correo válido para recuperar tu contraseña.';input.focus();return;}try{await authSDK.sendPasswordResetEmail(auth,input.value.trim());$('auth-message').textContent='Si el correo está registrado, recibirás un enlace para restablecer tu contraseña.';}catch(err){$('auth-message').textContent=errorMessage(err);}});
   $('local-start').addEventListener('click',localStart);$('loader-local').addEventListener('click',localStart);$('auth-local').addEventListener('click',localStart);
+  $('startup-signout').addEventListener('click',async()=>{try{await authSDK.signOut(auth);boot();}catch(err){startupFailure('No se pudo cerrar la sesión.',err);}});
   $('profile-open').addEventListener('click',()=>{$('profile-name').value=profile.displayName;$('profile-email').value=profile.email||'Modo local';$('profile-career').value=career.id;$('profile-message').textContent='';$('logout').textContent=sessionMode==='local'?'Salir del modo local':'Cerrar sesión';$('profile').showModal();});
   $('profile-close').addEventListener('click',()=>$('profile').close());$('profile-form').addEventListener('submit',async e=>{e.preventDefault();const name=$('profile-name').value.trim(),id=$('profile-career').value;if(!name||!Object.hasOwn(CAREERS,id))return;profile.displayName=name;if(id!==career.id){currentProfile();activateCareer(id);}updateAvatar();save();$('profile').close();if(sessionUser)try{await authSDK.updateProfile(sessionUser,{displayName:name});}catch(err){toast(errorMessage(err));}});
-  $('logout').addEventListener('click',async()=>{if(sessionMode==='cloud'){if(cloudMeta?.hasPendingWrites||$('save-state').dataset.sync==='saving'||cloudError){$('profile-message').textContent='Hay cambios sin confirmar. Recupera la conexión antes de cerrar sesión.';return;}try{await authSDK.signOut(auth);}catch(err){$('profile-message').textContent=errorMessage(err);}}else{sessionMode=null;profile=null;if(auth?.currentUser){try{await authSDK.signOut(auth);}catch(err){showAccess('auth');$('auth-message').textContent=errorMessage(err);}}else showAccess(isFirebaseConfigured&&auth?'auth':'setup');}});
+  $('logout').addEventListener('click',async()=>{if(sessionMode==='cloud'){if(cloudMeta?.hasPendingWrites||$('save-state').dataset.sync==='saving'||cloudError){$('profile-message').textContent='Hay cambios sin confirmar. Recupera la conexión antes de cerrar sesión.';return;}try{await authSDK.signOut(auth);}catch(err){$('profile-message').textContent=errorMessage(err);}}else{sessionMode=null;profile=null;try{if(auth?.currentUser)await authSDK.signOut(auth);boot();}catch(err){startupFailure('No se pudo cerrar la sesión.',err);}}});
   $('export').addEventListener('click',()=>{const backup={schemaVersion:2,plan:'UNIMET',exportedAt:new Date().toISOString(),profile:copy(currentProfile())};const url=URL.createObjectURL(new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='mi-ruta-unimet-respaldo.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Respaldo JSON exportado.');});
   $('import').addEventListener('click',()=>$('import-file').click());$('import-file').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{const backup=JSON.parse(await file.text());let incoming;if(backup.schemaVersion===1&&backup.plan==='UNIMET-SISTEMAS'&&career.id==='sistemas'){incoming=copy(currentProfile());incoming.careersProgress.sistemas={courses:validateState(backup.state),electives:{}};}else if(backup.schemaVersion===2&&backup.plan==='UNIMET'&&backup.profile?.careersProgress){incoming=normalizeProfile(backup.profile);incoming.displayName=profile.displayName;incoming.email=profile.email;incoming.careersProgress={...profile.careersProgress,...incoming.careersProgress};}else throw Error('El respaldo no corresponde a Mi ruta UNIMET.');askModal('Importar respaldo','Se reemplazará el progreso de las carreras incluidas en el respaldo.',()=>{applyProfile(incoming);save();toast('Respaldo importado.');});}catch(err){toast('No se pudo importar: '+err.message);}finally{e.target.value='';}});
   $('reset').addEventListener('click',()=>askModal('Restaurar estado inicial','Se borrarán los estados, notas, períodos y electivas de la carrera activa. Las otras carreras se conservarán.',()=>{state=initial();electives={};save();renderAll();toast('Estado inicial restaurado.');}));
-  async function boot(){showAccess('loader');if(!isFirebaseConfigured){showAccess('setup');return;}try{await firebaseReady;authSDK.onAuthStateChanged(auth,user=>{if(sessionMode==='local')return;if(user){startCloud(user);}else{sessionEpoch++;if(stopSnapshot)stopSnapshot();stopSnapshot=null;sessionMode=null;sessionUser=null;profile=null;cloudBaseline=null;remoteDeferred=null;signupInfo=null;showAccess('auth');}});}catch(err){$('setup-message').textContent='No se pudo conectar con Firebase. Revisa las llaves y tu conexión, o prueba en modo local.';showAccess('setup');}}
+  async function boot(){
+    cancelStartup();const generation=bootGeneration;
+    const current=()=>generation===bootGeneration&&sessionMode!=='local';
+    sessionMode=null;
+    try{
+      showAccess('loader');$('loader-message').textContent='Comprobando sesión…';
+      $('local-start').hidden=false;$('startup-retry').hidden=true;$('startup-signout').hidden=true;
+      if(!isFirebaseConfigured){$('setup-message').textContent='Para activar las cuentas, pega las llaves de tu proyecto en firebase-config.js.';showAccess('setup');return;}
+      startupWatch('No se pudo inicializar el SDK de Firebase.',current);
+      await initializeFirebase();
+      if(!current())return;
+      startupWatch('Firebase Authentication no confirmó la sesión.',current);
+      const fail=err=>{if(current())startupFailure('Error de Firebase Authentication.',err);};
+      const unsubscribe=authSDK.onAuthStateChanged(auth,user=>{
+        if(!current())return;
+        try{
+          clearStartupTimer();
+          if(user)startCloud(user);
+          else{cancelCloud();sessionMode=null;sessionUser=null;profile=null;cloudBaseline=null;remoteDeferred=null;signupInfo=null;showAccess('auth');}
+        }catch(err){fail(err);}
+      },fail);
+      if(current())stopAuth=unsubscribe;else unsubscribe();
+    }catch(err){if(current())startupFailure('No se pudo iniciar Firebase.',err);}
+  }
   document.fonts?.ready.then(()=>{moveIndicator();scheduleLines();});boot();
-})();
+}

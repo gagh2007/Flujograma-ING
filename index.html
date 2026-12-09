@@ -6,13 +6,14 @@
 <title>Mi ruta · UNIMET</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./styles.css"><script type="module" src="./app.js"></script>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23F5F3EE'/%3E%3Cpath d='M8 24V8h7v7h9v9M15 8h9' fill='none' stroke='%234C6555' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='24' cy='8' r='2' fill='%234C6555'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./styles.css">
 </head>
 <body>
 <section id="access" class="access-shell" aria-label="Acceso a Mi ruta">
 <div class="access-card"><div class="access-brand"><span class="brand-mark"><svg viewBox="0 0 32 32"><path d="M8 24V8h7v7h9v9M15 8h9" stroke-width="2.5"/><circle cx="24" cy="8" r="2" fill="currentColor"/></svg></span><strong>mi ruta<span class="brand-dot">.</span></strong></div>
-<div id="access-loader" role="status"><span class="loading-ring"></span> Comprobando sesión… <button id="loader-local" type="button" class="text-btn">Probar en modo local</button></div>
-<div id="setup-view" hidden><p class="eyebrow">UNIMET / CUADERNO ACADÉMICO</p><h1>Tu ruta empieza aquí<span class="brand-dot">.</span></h1><p id="setup-message" class="subtitle">Para activar las cuentas, pega las llaves de tu proyecto en firebase-config.js.</p><button id="local-start" class="button primary access-submit">Probar en modo local</button></div>
+<div id="access-loader" role="status"><span class="loading-ring"></span> <span id="loader-message">Comprobando sesión…</span> <button id="loader-local" type="button" class="text-btn" hidden>Probar en modo local</button></div>
+<div id="setup-view" hidden><p class="eyebrow">UNIMET / CUADERNO ACADÉMICO</p><h1>Tu ruta empieza aquí<span class="brand-dot">.</span></h1><p id="setup-message" class="subtitle startup-diagnostic" role="alert">Para activar las cuentas, pega las llaves de tu proyecto en firebase-config.js.</p><button id="local-start" class="button primary access-submit">Probar en modo local</button><button id="startup-retry" type="button" class="button access-submit" hidden>Reintentar conexión</button><button id="startup-signout" type="button" class="text-btn" hidden>Cerrar sesión y volver al acceso</button></div>
 <div id="auth-view" hidden><p class="eyebrow">UNIMET / CUADERNO ACADÉMICO</p><h1>Tu ruta empieza aquí<span class="brand-dot">.</span></h1><div class="access-tabs" id="access-tabs" data-mode="login"><span class="access-indicator"></span><button type="button" data-auth-mode="login" aria-pressed="true">Iniciar sesión</button><button type="button" data-auth-mode="register" aria-pressed="false">Crear cuenta</button></div><form id="auth-form" class="access-form"><label id="auth-name-wrap" hidden>Nombre completo<input id="auth-name" autocomplete="name" maxlength="120"></label><label>Correo electrónico<input id="auth-email" type="email" autocomplete="email" required></label><label>Contraseña<div class="password-wrap"><input id="auth-password" type="password" autocomplete="current-password" required><button id="password-toggle" type="button" class="icon-btn" aria-label="Mostrar contraseña"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></label><label id="auth-career-wrap" hidden>Carrera<select id="auth-career"></select><small>Más ingenierías próximamente</small></label><button type="button" id="forgot" class="text-btn auth-forgot">¿Olvidaste tu contraseña?</button><p id="auth-message" class="form-message" role="status"></p><button id="auth-submit" class="button primary access-submit" type="submit">Iniciar sesión</button></form><button id="auth-local" type="button" class="text-btn">Probar en modo local</button></div></div></section>
 <div id="workspace" hidden>
 <header class="topbar"><div class="top-inner">
@@ -38,4 +39,35 @@
 <dialog id="modal" class="modal" aria-labelledby="modal-title" aria-describedby="modal-message"><p class="eyebrow">GESTIÓN DE DATOS</p><h2 id="modal-title"></h2><p id="modal-message"></p><div class="modal-actions"><button id="modal-cancel" class="button">Cancelar</button><button id="modal-accept" class="button primary">Continuar</button></div></dialog>
 <dialog id="profile" class="modal profile-dialog" aria-labelledby="profile-title"><p class="eyebrow">CUENTA / PREFERENCIAS</p><h2 id="profile-title">Mi perfil</h2><form id="profile-form" class="access-form"><label>Nombre completo<input id="profile-name" required maxlength="120"></label><label>Correo electrónico<input id="profile-email" readonly></label><label>Carrera<select id="profile-career"></select><small>Más ingenierías próximamente</small></label><p id="profile-message" class="form-message" role="status"></p><div class="modal-actions"><button type="button" id="profile-close" class="button">Cerrar</button><button type="submit" class="button primary">Guardar cambios</button></div></form><button id="logout" class="text-btn" type="button">Cerrar sesión</button></dialog>
 <noscript>Activa JavaScript para utilizar Mi ruta.</noscript>
+<!-- El arranque se supervisa fuera del grafo de módulos: también captura errores de importación o sintaxis. -->
+<script type="module">
+  const byId = id => document.getElementById(id);
+  let expired = false;
+  function moduleFailure(error) {
+    expired = true;
+    byId('workspace').hidden = true;
+    byId('access').hidden = false;
+    byId('access-loader').hidden = true;
+    byId('auth-view').hidden = true;
+    byId('setup-view').hidden = false;
+    byId('setup-message').textContent = 'No se pudo cargar la aplicación. Comprueba que los siete archivos estén en la raíz del repositorio y que las rutas y extensiones sean correctas.\nDetalle: ' + (error?.message || String(error));
+    byId('local-start').hidden = true;
+    byId('startup-retry').hidden = false;
+    byId('startup-signout').hidden = true;
+  }
+  byId('startup-retry').addEventListener('click', () => location.reload());
+  const timer = setTimeout(() => moduleFailure(new Error('Tiempo de espera agotado (8 s) al cargar ./app.js o sus dependencias.')), 8000);
+  try {
+    const { startApp } = await import('./app.js');
+    clearTimeout(timer);
+    if (!expired) {
+      if (typeof startApp !== 'function') throw new Error('app.js no exporta startApp; revisa que todos los archivos correspondan a la misma versión.');
+      startApp();
+      byId('loader-local').hidden = false;
+    }
+  } catch (error) {
+    clearTimeout(timer);
+    moduleFailure(error);
+  }
+</script>
 </body></html>

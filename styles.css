@@ -29,3 +29,7 @@
 /* Dimensiones del mapa por carrera: mismos tamaños visuales del original. */
 .board{grid-template-columns:repeat(var(--term-count,12),var(--col))}.term{grid-template-rows:42px repeat(var(--term-size,5),144px)}
 @media(max-width:700px){.term{grid-template-rows:42px repeat(var(--term-size,5),148px)}}
+
+/* Diagnóstico de arranque: usa la tipografía, colores y botones existentes. */
+.startup-diagnostic{white-space:pre-wrap;overflow-wrap:anywhere}
+#startup-signout{margin-top:12px}
