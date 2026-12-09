@@ -1,34 +1,725 @@
-// BORRADOR INACTIVO — NO registrar en CAREERS hasta validar el flujograma completo.
-// Fuente oficial: https://www.unimet.edu.ve/facultad_ingenieria/ingenieria-mecanica/
-// Fecha exacta de aprobación del plan: pendiente. No se supone que el plan 2023 siga vigente.
-// Asignaturas y trimestres publicados en el portal (orden web, no posición gráfica certificada).
-// Las ranuras Electiva todavía requieren código, créditos, tipo y prelación oficiales.
-// T01: Matemática Básica | Introducción a la Ingeniería | Inglés IV | Pensamiento Computacional | Competencias para Emprender
-// T02: Matemáticas I | Diseño Asistido por Computador | Inglés V | Química General I | Investigación y Sustentabilidad
-// T03: Matemáticas II | Física I | Algoritmos y Programación | Laboratorio de Química General I | Ideas Emprendedoras
-// T04: Matemáticas III | Física II | Termodinámica I | Mecánica I | Venezuela: Identidad y Contexto
-// T05: Matemáticas IV | Física III | Termodinámica II | Mecánica II | Mecánica de Sólidos I
-// T06: Ecuaciones Diferenciales | Laboratorio de Física | Estadística para Ingenieros I | Mecánica de Fluidos I | Mecánica de Sólidos II
-// T07: Matemáticas V | Electromecánica | Representación de Conj. Mecánicos | Mecánica de Fluidos II | Transferencia de Calor
-// T08: Laboratorio de Fluidos y Calor | Materiales | Instrumentación y Control | Electiva | Electiva
-// T09: Diseño de Elem. de Máquinas I | Turbomáquinas | Procesos de Fabricación I | Mantenimiento | Taller de Trabajo de Grado
-// T10: Diseño de Elem. de Máquinas II | Vibraciones | Procesos de Fabricación II | Laboratorio de Ensayos Mecánicos | Seminario Profesional I
-// T11: Diseño Conceptual | Laboratorio de Vibraciones | Conversión y Almacen. de Energía | Seminario Profesional II | Electiva
-// T12: Ingeniería Ambiental | Ingeniería Económica | Proyectos de Ingeniería | Electiva | Electiva
-// Fichas individuales consultadas:
-// FPTPI01: https://www.unimet.edu.ve/wp-content/uploads/2026/04/Asignatura-FPTPI01-Diseno-de-Elementos-de-Maquinas-I-08_03_26.docx.pdf
-// courses contiene SOLO ejemplos contrastados con fichas (no un pensum completo).
-// position = orden publicado en la web; isBP = convención de prefijo BP del piloto, pendiente de cotejo.
-// Los prerrequisitos de ejemplo pueden referir a filas aún no incorporadas.
-// curriculumDate vacío y recommendedMinorIds vacío: información sin confirmar.
+// Fuente: Flujograma-Ingenieria-Mecanica-marzo-2026.pdf — página 1.
+// Créditos: columna C de cada casilla; BP por prefijo BPT, convención del piloto.
+// FGE## son claves internas únicas de las ranuras FGE; categoría libre es provisional (PDF sin subcategoría).
+// No se han verificado Minors recomendados para esta carrera; lista vacía intencional.
+// Fecha YYYY-MM cuando el PDF no indica día.
+// Inglés IV: requisito externo conservado en prereqLabel y revisión manual, sin enlace a una materia fuera del plan.
+// Requisitos adicionales (fuera de las 60 casillas, sin período asignado):
+// BPTHE71 Servicio Comunitario, 0 créditos. Requisito: FGTHE01 y 90 créditos.
+// FPTIM04 Defensa de Trabajo de Grado, 0 créditos. Requisito: FPTSP22.
+// FPS es un código genérico; FPS01/FPS02 son identificadores internos. El cambio de Estadística I a Matemáticas II figura vigente desde 2526-3.
 export const mecanica = {
   "id": "mecanica",
   "name": "Ingeniería Mecánica",
-  "shortName": "MECANICA",
-  "source": "https://www.unimet.edu.ve/facultad_ingenieria/ingenieria-mecanica/",
-  "curriculumDate": "",
+  "shortName": "MECÁNICA",
+  "source": "Flujograma-Ingenieria-Mecanica-marzo-2026.pdf",
+  "curriculumDate": "2026-03",
   "recommendedMinorIds": [],
   "courses": [
+    {
+      "code": "FBTMM01",
+      "name": "Matemática Básica",
+      "trimester": 1,
+      "position": 1,
+      "credits": 3,
+      "isBP": false,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "",
+      "prereqCodes": [],
+      "minCredits": 0,
+      "minBPCredits": 0,
+      "prereqMode": "ALL"
+    },
+    {
+      "code": "FBTSP03",
+      "name": "Introducción a la Ingeniería",
+      "trimester": 1,
+      "position": 2,
+      "credits": 3,
+      "isBP": false,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "",
+      "prereqCodes": [],
+      "minCredits": 0,
+      "minBPCredits": 0,
+      "prereqMode": "ALL"
+    },
+    {
+      "code": "FBTLI14",
+      "name": "Inglés IV",
+      "trimester": 1,
+      "position": 3,
+      "credits": 3,
+      "isBP": false,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "FBPLI13",
+      "prereqCodes": [],
+      "minCredits": 0,
+      "minBPCredits": 0,
+      "prereqMode": "MANUAL"
+    },
+    {
+      "code": "FBTSP04",
+      "name": "Pensamiento Computacional",
+      "trimester": 1,
+      "position": 4,
+      "credits": 3,
+      "isBP": false,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "",
+      "prereqCodes": [],
+      "minCredits": 0,
+      "minBPCredits": 0,
+      "prereqMode": "ALL"
+    },
+    {
+      "code": "FBTEM01",
+      "name": "Competencias para Emprender",
+      "trimester": 1,
+      "position": 5,
+      "credits": 3,
+      "isBP": false,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "",
+      "prereqCodes": [],
+      "minCredits": 0,
+      "minBPCredits": 0,
+      "prereqMode": "ALL"
+    },
+    {
+      "code": "BPTMI01",
+      "name": "Matemáticas I",
+      "trimester": 2,
+      "position": 1,
+      "credits": 3,
+      "isBP": true,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "FBTMM01",
+      "prereqCodes": [
+        "FBTMM01"
+      ],
+      "minCredits": 0,
+      "minBPCredits": 0,
+      "prereqMode": "ALL"
+    },
+    {
+      "code": "BPTPI07",
+      "name": "Diseño Asistido por Computador",
+      "trimester": 2,
+      "position": 2,
+      "credits": 3,
+      "isBP": true,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "",
+      "prereqCodes": [],
+      "minCredits": 0,
+      "minBPCredits": 0,
+      "prereqMode": "ALL"
+    },
+    {
+      "code": "FBTLI15",
+      "name": "Inglés V",
+      "trimester": 2,
+      "position": 3,
+      "credits": 3,
+      "isBP": false,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "FBTLI14",
+      "prereqCodes": [
+        "FBTLI14"
+      ],
+      "minCredits": 0,
+      "minBPCredits": 0,
+      "prereqMode": "ALL"
+    },
+    {
+      "code": "BPTQI21",
+      "name": "Química General I",
+      "trimester": 2,
+      "position": 4,
+      "credits": 3,
+      "isBP": true,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "FBTMM01",
+      "prereqCodes": [
+        "FBTMM01"
+      ],
+      "minCredits": 0,
+      "minBPCredits": 0,
+      "prereqMode": "ALL"
+    },
+    {
+      "code": "FBTHE05",
+      "name": "Investigación y Sustentabilidad",
+      "trimester": 2,
+      "position": 5,
+      "credits": 3,
+      "isBP": false,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "",
+      "prereqCodes": [],
+      "minCredits": 0,
+      "minBPCredits": 0,
+      "prereqMode": "ALL"
+    },
+    {
+      "code": "BPTMI02",
+      "name": "Matemáticas II",
+      "trimester": 3,
+      "position": 1,
+      "credits": 3,
+      "isBP": true,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "BPTMI01",
+      "prereqCodes": [
+        "BPTMI01"
+      ],
+      "minCredits": 0,
+      "minBPCredits": 0,
+      "prereqMode": "ALL"
+    },
+    {
+      "code": "BPTFI01",
+      "name": "Física I",
+      "trimester": 3,
+      "position": 2,
+      "credits": 3,
+      "isBP": true,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "BPTMI01",
+      "prereqCodes": [
+        "BPTMI01"
+      ],
+      "minCredits": 0,
+      "minBPCredits": 0,
+      "prereqMode": "ALL"
+    },
+    {
+      "code": "BPTSP05",
+      "name": "Algoritmos y Programación",
+      "trimester": 3,
+      "position": 3,
+      "credits": 3,
+      "isBP": true,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "FBTSP04",
+      "prereqCodes": [
+        "FBTSP04"
+      ],
+      "minCredits": 0,
+      "minBPCredits": 0,
+      "prereqMode": "ALL"
+    },
+    {
+      "code": "BPTQI22",
+      "name": "Laboratorio de Química General I",
+      "trimester": 3,
+      "position": 4,
+      "credits": 3,
+      "isBP": true,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "BPTQI21",
+      "prereqCodes": [
+        "BPTQI21"
+      ],
+      "minCredits": 0,
+      "minBPCredits": 0,
+      "prereqMode": "ALL"
+    },
+    {
+      "code": "FBTEM02",
+      "name": "Ideas Emprendedoras",
+      "trimester": 3,
+      "position": 5,
+      "credits": 3,
+      "isBP": false,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "",
+      "prereqCodes": [],
+      "minCredits": 0,
+      "minBPCredits": 0,
+      "prereqMode": "ALL"
+    },
+    {
+      "code": "BPTMI03",
+      "name": "Matemáticas III",
+      "trimester": 4,
+      "position": 1,
+      "credits": 3,
+      "isBP": true,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "BPTMI02",
+      "prereqCodes": [
+        "BPTMI02"
+      ],
+      "minCredits": 0,
+      "minBPCredits": 0,
+      "prereqMode": "ALL"
+    },
+    {
+      "code": "BPTFI02",
+      "name": "Física II",
+      "trimester": 4,
+      "position": 2,
+      "credits": 3,
+      "isBP": true,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "BPTFI01+BPTMI02",
+      "prereqCodes": [
+        "BPTFI01",
+        "BPTMI02"
+      ],
+      "minCredits": 0,
+      "minBPCredits": 0,
+      "prereqMode": "ALL"
+    },
+    {
+      "code": "BPTEN02",
+      "name": "Termodinámica I",
+      "trimester": 4,
+      "position": 3,
+      "credits": 3,
+      "isBP": true,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "BPTFI01",
+      "prereqCodes": [
+        "BPTFI01"
+      ],
+      "minCredits": 0,
+      "minBPCredits": 0,
+      "prereqMode": "ALL"
+    },
+    {
+      "code": "BPTPI02",
+      "name": "Mecánica I",
+      "trimester": 4,
+      "position": 4,
+      "credits": 3,
+      "isBP": true,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "BPTFI01",
+      "prereqCodes": [
+        "BPTFI01"
+      ],
+      "minCredits": 0,
+      "minBPCredits": 0,
+      "prereqMode": "ALL"
+    },
+    {
+      "code": "FBTHE11",
+      "name": "Venezuela: Identidad y Contexto",
+      "trimester": 4,
+      "position": 5,
+      "credits": 3,
+      "isBP": false,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "",
+      "prereqCodes": [],
+      "minCredits": 0,
+      "minBPCredits": 0,
+      "prereqMode": "ALL"
+    },
+    {
+      "code": "BPTMI04",
+      "name": "Matemáticas IV",
+      "trimester": 5,
+      "position": 1,
+      "credits": 3,
+      "isBP": true,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "BPTMI03",
+      "prereqCodes": [
+        "BPTMI03"
+      ],
+      "minCredits": 0,
+      "minBPCredits": 0,
+      "prereqMode": "ALL"
+    },
+    {
+      "code": "BPTFI03",
+      "name": "Física III",
+      "trimester": 5,
+      "position": 2,
+      "credits": 3,
+      "isBP": true,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "BPTFI02",
+      "prereqCodes": [
+        "BPTFI02"
+      ],
+      "minCredits": 0,
+      "minBPCredits": 0,
+      "prereqMode": "ALL"
+    },
+    {
+      "code": "BPTEN07",
+      "name": "Termodinámica II",
+      "trimester": 5,
+      "position": 3,
+      "credits": 3,
+      "isBP": true,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "BPTEN02",
+      "prereqCodes": [
+        "BPTEN02"
+      ],
+      "minCredits": 0,
+      "minBPCredits": 0,
+      "prereqMode": "ALL"
+    },
+    {
+      "code": "BPTPI03",
+      "name": "Mecánica II",
+      "trimester": 5,
+      "position": 4,
+      "credits": 3,
+      "isBP": true,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "BPTPI02",
+      "prereqCodes": [
+        "BPTPI02"
+      ],
+      "minCredits": 0,
+      "minBPCredits": 0,
+      "prereqMode": "ALL"
+    },
+    {
+      "code": "BPTPI04",
+      "name": "Mecánica de Sólidos I",
+      "trimester": 5,
+      "position": 5,
+      "credits": 3,
+      "isBP": true,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "BPTPI02",
+      "prereqCodes": [
+        "BPTPI02"
+      ],
+      "minCredits": 0,
+      "minBPCredits": 0,
+      "prereqMode": "ALL"
+    },
+    {
+      "code": "BPTMI11",
+      "name": "Ecuaciones Diferenciales",
+      "trimester": 6,
+      "position": 1,
+      "credits": 3,
+      "isBP": true,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "BPTMI04",
+      "prereqCodes": [
+        "BPTMI04"
+      ],
+      "minCredits": 0,
+      "minBPCredits": 0,
+      "prereqMode": "ALL"
+    },
+    {
+      "code": "BPTFI04",
+      "name": "Laboratorio de Física",
+      "trimester": 6,
+      "position": 2,
+      "credits": 3,
+      "isBP": true,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "BPTFI03",
+      "prereqCodes": [
+        "BPTFI03"
+      ],
+      "minCredits": 0,
+      "minBPCredits": 0,
+      "prereqMode": "ALL"
+    },
+    {
+      "code": "BPTMI06",
+      "name": "Estadística para Ingenieros I",
+      "trimester": 6,
+      "position": 3,
+      "credits": 3,
+      "isBP": true,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "BPTMI02",
+      "prereqCodes": [
+        "BPTMI02"
+      ],
+      "minCredits": 0,
+      "minBPCredits": 0,
+      "prereqMode": "ALL"
+    },
+    {
+      "code": "BPTEN14",
+      "name": "Mecánica de Fluidos I",
+      "trimester": 6,
+      "position": 4,
+      "credits": 3,
+      "isBP": true,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "BPTMI04",
+      "prereqCodes": [
+        "BPTMI04"
+      ],
+      "minCredits": 0,
+      "minBPCredits": 0,
+      "prereqMode": "ALL"
+    },
+    {
+      "code": "BPTPI05",
+      "name": "Mecánica de Sólidos II",
+      "trimester": 6,
+      "position": 5,
+      "credits": 3,
+      "isBP": true,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "BPTPI04",
+      "prereqCodes": [
+        "BPTPI04"
+      ],
+      "minCredits": 0,
+      "minBPCredits": 0,
+      "prereqMode": "ALL"
+    },
+    {
+      "code": "BPTMI05",
+      "name": "Matemáticas V",
+      "trimester": 7,
+      "position": 1,
+      "credits": 3,
+      "isBP": true,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "BPTMI04",
+      "prereqCodes": [
+        "BPTMI04"
+      ],
+      "minCredits": 0,
+      "minBPCredits": 0,
+      "prereqMode": "ALL"
+    },
+    {
+      "code": "FPTEN03",
+      "name": "Electromecánica",
+      "trimester": 7,
+      "position": 2,
+      "credits": 3,
+      "isBP": false,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "BPTFI03",
+      "prereqCodes": [
+        "BPTFI03"
+      ],
+      "minCredits": 0,
+      "minBPCredits": 0,
+      "prereqMode": "ALL"
+    },
+    {
+      "code": "BPTPI01",
+      "name": "Representación de Conjuntos Mecánicos",
+      "trimester": 7,
+      "position": 3,
+      "credits": 3,
+      "isBP": true,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "BPTPI07",
+      "prereqCodes": [
+        "BPTPI07"
+      ],
+      "minCredits": 0,
+      "minBPCredits": 0,
+      "prereqMode": "ALL"
+    },
+    {
+      "code": "BPTEN15",
+      "name": "Mecánica de Fluidos II",
+      "trimester": 7,
+      "position": 4,
+      "credits": 3,
+      "isBP": true,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "BPTEN14",
+      "prereqCodes": [
+        "BPTEN14"
+      ],
+      "minCredits": 0,
+      "minBPCredits": 0,
+      "prereqMode": "ALL"
+    },
+    {
+      "code": "BPTEN13",
+      "name": "Transferencia de Calor",
+      "trimester": 7,
+      "position": 5,
+      "credits": 3,
+      "isBP": true,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "BPTEN02+BPTEN14",
+      "prereqCodes": [
+        "BPTEN02",
+        "BPTEN14"
+      ],
+      "minCredits": 0,
+      "minBPCredits": 0,
+      "prereqMode": "ALL"
+    },
+    {
+      "code": "FPTEN05",
+      "name": "Laboratorio de Fluidos y Calor",
+      "trimester": 8,
+      "position": 1,
+      "credits": 3,
+      "isBP": false,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "BPTEN13",
+      "prereqCodes": [
+        "BPTEN13"
+      ],
+      "minCredits": 0,
+      "minBPCredits": 0,
+      "prereqMode": "ALL"
+    },
+    {
+      "code": "BPTPI06",
+      "name": "Materiales",
+      "trimester": 8,
+      "position": 2,
+      "credits": 3,
+      "isBP": true,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "BPTPI04",
+      "prereqCodes": [
+        "BPTPI04"
+      ],
+      "minCredits": 0,
+      "minBPCredits": 0,
+      "prereqMode": "ALL"
+    },
+    {
+      "code": "FPTEN22",
+      "name": "Instrumentación y Control",
+      "trimester": 8,
+      "position": 3,
+      "credits": 3,
+      "isBP": false,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "BPTFI04",
+      "prereqCodes": [
+        "BPTFI04"
+      ],
+      "minCredits": 0,
+      "minBPCredits": 0,
+      "prereqMode": "ALL"
+    },
+    {
+      "code": "FGE01",
+      "name": "Electiva",
+      "trimester": 8,
+      "position": 4,
+      "credits": 3,
+      "isBP": false,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "según electiva seleccionada",
+      "prereqCodes": [],
+      "minCredits": 0,
+      "minBPCredits": 0,
+      "prereqMode": "MANUAL",
+      "isElectiveSlot": true,
+      "electiveType": "libre"
+    },
+    {
+      "code": "FGE02",
+      "name": "Electiva",
+      "trimester": 8,
+      "position": 5,
+      "credits": 3,
+      "isBP": false,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "según electiva seleccionada",
+      "prereqCodes": [],
+      "minCredits": 0,
+      "minBPCredits": 0,
+      "prereqMode": "MANUAL",
+      "isElectiveSlot": true,
+      "electiveType": "libre"
+    },
     {
       "code": "FPTPI01",
       "name": "Diseño de Elementos de Máquinas I",
@@ -39,7 +730,7 @@ export const mecanica = {
       "status": "No la he cursado",
       "period": null,
       "grade": null,
-      "prereqLabel": "BPTPI01 + BPTPI05",
+      "prereqLabel": "BPTPI01+BPTPI05",
       "prereqCodes": [
         "BPTPI01",
         "BPTPI05"
@@ -47,6 +738,336 @@ export const mecanica = {
       "minCredits": 0,
       "minBPCredits": 0,
       "prereqMode": "ALL"
+    },
+    {
+      "code": "FPTEN11",
+      "name": "Turbomáquinas",
+      "trimester": 9,
+      "position": 2,
+      "credits": 3,
+      "isBP": false,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "BPTEN07+BPTEN14+BPTEN15",
+      "prereqCodes": [
+        "BPTEN07",
+        "BPTEN14",
+        "BPTEN15"
+      ],
+      "minCredits": 0,
+      "minBPCredits": 0,
+      "prereqMode": "ALL"
+    },
+    {
+      "code": "FPTPI06",
+      "name": "Procesos de Fabricación I",
+      "trimester": 9,
+      "position": 3,
+      "credits": 3,
+      "isBP": false,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "BPTPI06",
+      "prereqCodes": [
+        "BPTPI06"
+      ],
+      "minCredits": 0,
+      "minBPCredits": 0,
+      "prereqMode": "ALL"
+    },
+    {
+      "code": "FPTPI02",
+      "name": "Mantenimiento",
+      "trimester": 9,
+      "position": 4,
+      "credits": 3,
+      "isBP": false,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "BPTMI06",
+      "prereqCodes": [
+        "BPTMI06"
+      ],
+      "minCredits": 0,
+      "minBPCredits": 0,
+      "prereqMode": "ALL"
+    },
+    {
+      "code": "FPTSP22",
+      "name": "Taller de Trabajo de Grado",
+      "trimester": 9,
+      "position": 5,
+      "credits": 3,
+      "isBP": false,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "120 cr ó 57 cr BP",
+      "prereqCodes": [],
+      "minCredits": 120,
+      "minBPCredits": 57,
+      "prereqMode": "ANY"
+    },
+    {
+      "code": "FPTPI03",
+      "name": "Diseño de Elementos de Máquinas II",
+      "trimester": 10,
+      "position": 1,
+      "credits": 3,
+      "isBP": false,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "FPTPI01",
+      "prereqCodes": [
+        "FPTPI01"
+      ],
+      "minCredits": 0,
+      "minBPCredits": 0,
+      "prereqMode": "ALL"
+    },
+    {
+      "code": "FPTPI04",
+      "name": "Vibraciones",
+      "trimester": 10,
+      "position": 2,
+      "credits": 3,
+      "isBP": false,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "BPTPI03",
+      "prereqCodes": [
+        "BPTPI03"
+      ],
+      "minCredits": 0,
+      "minBPCredits": 0,
+      "prereqMode": "ALL"
+    },
+    {
+      "code": "FPTPI07",
+      "name": "Procesos de Fabricación II",
+      "trimester": 10,
+      "position": 3,
+      "credits": 3,
+      "isBP": false,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "FPTPI06",
+      "prereqCodes": [
+        "FPTPI06"
+      ],
+      "minCredits": 0,
+      "minBPCredits": 0,
+      "prereqMode": "ALL"
+    },
+    {
+      "code": "FPS01",
+      "name": "Seminario Profesional I",
+      "trimester": 10,
+      "position": 4,
+      "credits": 3,
+      "isBP": false,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "120 cr",
+      "prereqCodes": [],
+      "minCredits": 120,
+      "minBPCredits": 0,
+      "prereqMode": "ALL"
+    },
+    {
+      "code": "FPTPI17",
+      "name": "Laboratorio de Ensayos Mecánicos",
+      "trimester": 10,
+      "position": 5,
+      "credits": 3,
+      "isBP": false,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "BPTPI06",
+      "prereqCodes": [
+        "BPTPI06"
+      ],
+      "minCredits": 0,
+      "minBPCredits": 0,
+      "prereqMode": "ALL"
+    },
+    {
+      "code": "FPTPI18",
+      "name": "Diseño Conceptual",
+      "trimester": 11,
+      "position": 1,
+      "credits": 3,
+      "isBP": false,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "FPTPI03",
+      "prereqCodes": [
+        "FPTPI03"
+      ],
+      "minCredits": 0,
+      "minBPCredits": 0,
+      "prereqMode": "ALL"
+    },
+    {
+      "code": "FPTPI05",
+      "name": "Laboratorio de Vibraciones",
+      "trimester": 11,
+      "position": 2,
+      "credits": 3,
+      "isBP": false,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "FPTPI04",
+      "prereqCodes": [
+        "FPTPI04"
+      ],
+      "minCredits": 0,
+      "minBPCredits": 0,
+      "prereqMode": "ALL"
+    },
+    {
+      "code": "FPTEN28",
+      "name": "Conversión y Almacenamiento de Energía",
+      "trimester": 11,
+      "position": 3,
+      "credits": 3,
+      "isBP": false,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "75 cr",
+      "prereqCodes": [],
+      "minCredits": 75,
+      "minBPCredits": 0,
+      "prereqMode": "ALL"
+    },
+    {
+      "code": "FPS02",
+      "name": "Seminario Profesional II",
+      "trimester": 11,
+      "position": 4,
+      "credits": 3,
+      "isBP": false,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "120 cr",
+      "prereqCodes": [],
+      "minCredits": 120,
+      "minBPCredits": 0,
+      "prereqMode": "ALL"
+    },
+    {
+      "code": "FGE03",
+      "name": "Electiva",
+      "trimester": 11,
+      "position": 5,
+      "credits": 3,
+      "isBP": false,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "según electiva seleccionada",
+      "prereqCodes": [],
+      "minCredits": 0,
+      "minBPCredits": 0,
+      "prereqMode": "MANUAL",
+      "isElectiveSlot": true,
+      "electiveType": "libre"
+    },
+    {
+      "code": "FPTCS16",
+      "name": "Ingeniería Ambiental",
+      "trimester": 12,
+      "position": 1,
+      "credits": 3,
+      "isBP": false,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "150 cr ó 57 cr BP",
+      "prereqCodes": [],
+      "minCredits": 150,
+      "minBPCredits": 57,
+      "prereqMode": "ANY"
+    },
+    {
+      "code": "FPTSP15",
+      "name": "Ingeniería Económica",
+      "trimester": 12,
+      "position": 2,
+      "credits": 3,
+      "isBP": false,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "150 cr ó 57 cr BP",
+      "prereqCodes": [],
+      "minCredits": 150,
+      "minBPCredits": 57,
+      "prereqMode": "ANY"
+    },
+    {
+      "code": "FPTSP14",
+      "name": "Proyectos de Ingeniería",
+      "trimester": 12,
+      "position": 3,
+      "credits": 3,
+      "isBP": false,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "150 cr ó 57 cr BP",
+      "prereqCodes": [],
+      "minCredits": 150,
+      "minBPCredits": 57,
+      "prereqMode": "ANY"
+    },
+    {
+      "code": "FGE04",
+      "name": "Electiva",
+      "trimester": 12,
+      "position": 4,
+      "credits": 3,
+      "isBP": false,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "según electiva seleccionada",
+      "prereqCodes": [],
+      "minCredits": 0,
+      "minBPCredits": 0,
+      "prereqMode": "MANUAL",
+      "isElectiveSlot": true,
+      "electiveType": "libre"
+    },
+    {
+      "code": "FGE05",
+      "name": "Electiva",
+      "trimester": 12,
+      "position": 5,
+      "credits": 3,
+      "isBP": false,
+      "status": "No la he cursado",
+      "period": null,
+      "grade": null,
+      "prereqLabel": "según electiva seleccionada",
+      "prereqCodes": [],
+      "minCredits": 0,
+      "minBPCredits": 0,
+      "prereqMode": "MANUAL",
+      "isElectiveSlot": true,
+      "electiveType": "libre"
     }
   ]
 };
